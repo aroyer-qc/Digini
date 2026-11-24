@@ -361,6 +361,11 @@ void IO_InitializeAll(void)
 //-------------------------------------------------------------------------------------------------
 void IO_PinInit(IO_ID_e IO_ID)
 {
+    if(IO_ID == IO_NOT_DEFINED)
+    {
+        return;
+    }
+
     const IO_Properties_t*       pIO_Properties = &IO_Properties[IO_ID];
     const IO_ConfigProperties_t* pIO_Config     = &IO_ConfigProperties[pIO_Properties->IO_ConfigID];
     GPIO_TypeDef*                pPort          = pIO_Properties->pPort;
@@ -389,6 +394,11 @@ void IO_PinInitInput(IO_ID_e IO_ID)
     GPIO_TypeDef* pPort;
     uint32_t      PinNumber;
 
+    if(IO_ID == IO_NOT_DEFINED)
+    {
+        return;
+    }
+
     pPort = IO_Properties[IO_ID].pPort;
 
     if(pPort != GPIOxx)
@@ -414,6 +424,11 @@ void IO_PinInitOutput(IO_ID_e IO_ID)
 {
     GPIO_TypeDef* pPort;
     uint32_t      PinNumber;
+
+    if(IO_ID == IO_NOT_DEFINED)
+    {
+        return;
+    }
 
     pPort = IO_Properties[IO_ID].pPort;
 
@@ -524,6 +539,54 @@ void IO_GroupPinInitOutput(IO_GroupID_e IO_GroupID)
 		}
     }
 }
+
+//-------------------------------------------------------------------------------------------------
+//
+// Function:    IO_GroupPinSetValue
+//
+// Parameter(s): IO_GroupID  ID of the group IO pin definition in IO_GroupProperties_t structure
+//               Value       Value to put on group on specific pin.
+// Return:       None
+//
+// Description:  Setup value on an output of a group pin.
+//
+// Note(s):      It uses the group pin as a mask. Other pins are not affected.
+//               Uses BSRR for atomic operation (interrupt-safe).
+//
+//-------------------------------------------------------------------------------------------------
+void IO_GroupPinSetValue(IO_GroupID_e IO_GroupID, uint16_t Value)
+{
+    const IO_GroupProperties_t* pProperties = &IO_GroupProperties[IO_GroupID];
+    GPIO_TypeDef* pPort = pProperties->pPort;
+    uint16_t GroupMask = pProperties->GroupPin;
+
+    uint32_t PinsToSet   = (Value & GroupMask);
+    uint32_t PinsToReset = ((~Value) & GroupMask);
+
+    // The low 16 bits set the pin to 1 (Set), The High 16 bits set the pin to 0.
+    pPort->BSRR = (PinsToReset << 16) | PinsToSet;
+}
+
+//-------------------------------------------------------------------------------------------------
+//
+// Function:     IO_GroupPinGetValue
+//
+// Parameter(s): IO_GroupID  ID of the group IO pin definition in IO_GroupProperties_t structure
+// Return:       uint16_t    Masked value read from the input data register (IDR).
+//
+// Description:  Read current input state of a group pin.
+//
+// Note(s):      It uses the group pin as a mask. Unrelated pins are returned as 0.
+//
+//-------------------------------------------------------------------------------------------------
+uint16_t IO_GroupPinGetValue(IO_GroupID_e IO_GroupID)
+{
+    const IO_GroupProperties_t* pProperties = &IO_GroupProperties[IO_GroupID];
+    
+    // Read register IDR (32 bits on STM32), Mask then 16 bits cast 
+    return (uint16_t)(pProperties->pPort->IDR & pProperties->GroupPin);
+}
+
 #endif
 
 //-------------------------------------------------------------------------------------------------
@@ -540,6 +603,11 @@ void IO_GroupPinInitOutput(IO_GroupID_e IO_GroupID)
 //-------------------------------------------------------------------------------------------------
 void IO_SetPinLow(IO_ID_e IO_ID)
 {
+    if(IO_ID == IO_NOT_DEFINED)
+    {
+        return;
+    }
+
     GPIO_TypeDef* pPort = IO_Properties[IO_ID].pPort;
 
     if(pPort != GPIOxx)
@@ -563,6 +631,11 @@ void IO_SetPinLow(IO_ID_e IO_ID)
 //-------------------------------------------------------------------------------------------------
 void IO_SetPinHigh(IO_ID_e IO_ID)
 {
+    if(IO_ID == IO_NOT_DEFINED)
+    {
+        return;
+    }
+
     GPIO_TypeDef* pPort = IO_Properties[IO_ID].pPort;
 
     if(pPort != GPIOxx)
@@ -586,6 +659,11 @@ void IO_SetPinHigh(IO_ID_e IO_ID)
 //-------------------------------------------------------------------------------------------------
 void IO_TogglePin(IO_ID_e IO_ID)
 {
+    if(IO_ID == IO_NOT_DEFINED)
+    {
+        return;
+    }
+
     GPIO_TypeDef* pPort = IO_Properties[IO_ID].pPort;
 
     if(pPort != GPIOxx)
@@ -630,6 +708,11 @@ void IO_SetPin(IO_ID_e IO_ID, bool Value)
 //-------------------------------------------------------------------------------------------------
 uint32_t IO_GetInputPinValue(IO_ID_e IO_ID)
 {
+    if(IO_ID == IO_NOT_DEFINED)
+    {
+        return 0;
+    }
+
     GPIO_TypeDef* pPort = IO_Properties[IO_ID].pPort;
     uint32_t      PinValue = 0;
 
@@ -671,6 +754,11 @@ bool IO_GetInputPin(IO_ID_e IO_ID)
 //-------------------------------------------------------------------------------------------------
 bool IO_GetOutputPin(IO_ID_e IO_ID)
 {
+    if(IO_ID == IO_NOT_DEFINED)
+    {
+        return false;
+    }
+
     GPIO_TypeDef* pPort = IO_Properties[IO_ID].pPort;
 
     if(pPort != GPIOxx)
@@ -702,6 +790,11 @@ bool IO_GetOutputPin(IO_ID_e IO_ID)
 //-------------------------------------------------------------------------------------------------
 bool IO_IsItValid(IO_ID_e IO_ID)
 {
+    if(IO_ID == IO_NOT_DEFINED)
+    {
+        return false;
+    }
+
     GPIO_TypeDef* pPort = IO_Properties[IO_ID].pPort;
 
     if(pPort != GPIOxx)

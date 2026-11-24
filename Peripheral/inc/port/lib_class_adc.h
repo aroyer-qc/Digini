@@ -39,6 +39,8 @@
  #include "./Peripheral/inc/port/STM32F7xx/lib_class_STM32F7_adc.h"
 #elif defined STM32H7xx
  #include "./Peripheral/inc/port/STM32H7xx/lib_class_STM32H7_adc.h"
+#elif defined STM32L4xx
+ #include "./Peripheral/inc/port/STM32L4xx/lib_class_STM32L4_adc.h"
 #endif
 
 //-------------------------------------------------------------------------------------------------

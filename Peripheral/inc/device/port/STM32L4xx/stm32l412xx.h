@@ -110,7 +110,8 @@ typedef enum
   TSC_IRQn                    = 77,     /*!< Touch Sense Controller global interrupt                           */
   RNG_IRQn                    = 80,     /*!< RNG global interrupt                                              */
   FPU_IRQn                    = 81,     /*!< FPU global interrupt                                              */
-  CRS_IRQn                    = 82      /*!< CRS global interrupt                                              */
+  CRS_IRQn                    = 82,     /*!< CRS global interrupt                                              */
+  ISR_NONE_IRQn               = 255
 } IRQn_Type;
 
 #include "core_cm4.h"             /* Cortex-M4 processor and core peripherals */

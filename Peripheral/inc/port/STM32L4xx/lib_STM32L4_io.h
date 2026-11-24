@@ -550,6 +550,8 @@ void        IO_PinInitOutput            (IO_ID_e IO_ID);
 void        IO_GroupPinInit             (IO_GroupID_e IO_GroupID);
 void        IO_GroupPinInitInput        (IO_GroupID_e IO_GroupID);
 void        IO_GroupPinInitOutput       (IO_GroupID_e IO_GroupID);
+void        IO_GroupPinSetValue         (IO_GroupID_e IO_GroupID, uint16_t Value);
+uint16_t 	IO_GroupPinGetValue			(IO_GroupID_e IO_GroupID);
 #endif
 void        IO_SetPinLow                (IO_ID_e IO_ID);
 void        IO_SetPinHigh               (IO_ID_e IO_ID);

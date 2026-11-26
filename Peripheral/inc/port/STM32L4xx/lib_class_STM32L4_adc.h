@@ -246,6 +246,7 @@
 
 #define ADC_NUMBER_OF_RANK_FOR_CONVERSION           16
 #define ADC_NUMBER_OF_RANK_FOR_INJECTED_CONVERSION  4
+#define ADC_DMA_CIRCULAR_FRAME_COUNT                16
 
 // Callback type in bit position
 #define ADC_CALLBACK_NONE                           0x00
@@ -356,11 +357,15 @@ class ADC_Driver
         void            StartSingleConversion           (ADC_ChannelID_e Channel);                      // Do a single conversion on one channel
         SystemState_e   GetStatusSingleConversion       (void);
         uint16_t        ReadSingleConversionValue       (void)                                          { return m_LastConvertedValue; }
+        void            DMA_IRQHandler                  (void);
 
         // Normal conversion group (Up to 16 Channel)
         SystemState_e   AddChannelToGroup               (ADC_ChannelID_e Channel, uint8_t Rank);
         SystemState_e   RemoveChannelFromGroup          (ADC_ChannelID_e Channel, uint8_t Rank);
         void            StartConversion                 (void);                                         // Do a single conversion on one or more channel
+        SystemState_e   StartContinuousConversionDMA    (void);
+        SystemState_e   GetLatestChannelSamples         (ADC_ChannelID_e Channel, uint16_t* pSamples, uint8_t SampleCount);
+        SystemState_e   StopContinuousConversionDMA     (void);
         void            ConfigConversionTrigger         (void);
 
         // Injected group (Up to 4 Channel)
@@ -382,8 +387,15 @@ class ADC_Driver
         void            SetSampleTime                   (const ADC_ChannelInfo_t* pChannel);
 
         ADC_Info_t*                     m_pInfo;
-        SystemState_e                   m_State;
+        volatile SystemState_e          m_State;
         bool                            m_IsItInitialize;
+        bool                            m_IsDMAInitialized;
+        volatile bool                   m_IsContinuousDMA;
+        volatile bool                   m_DMATransferError;
+        volatile bool                   m_DMABufferPrimed;
+        volatile uint32_t               m_DMATransferCycles;
+        uint32_t                        m_DMASampleCapacity;
+        volatile uint16_t               m_DMASamples[ADC_NUMBER_OF_RANK_FOR_CONVERSION * ADC_DMA_CIRCULAR_FRAME_COUNT];
 
         CallbackInterface*              m_pCallback;
         int                             m_CallBackType;
@@ -393,6 +405,7 @@ class ADC_Driver
 
         uint8_t                         m_NumberOfChannel;
         uint16_t                        m_LastConvertedValue;
+        DMA_Driver                      m_DMA;
         ADC_ChannelInfo_t*              m_pChannelInfo[ADC_NUMBER_OF_RANK_FOR_CONVERSION];                     // this should represent the rank pointer on channel info
         uint8_t                         m_NumberOfInjectedChannel;
         ADC_ChannelInfo_t*              m_pInjectedChannelInfo[ADC_NUMBER_OF_RANK_FOR_INJECTED_CONVERSION];             // this should represent the rank pointer on channel info

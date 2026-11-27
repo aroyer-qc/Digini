@@ -24,32 +24,6 @@
 //
 //-------------------------------------------------------------------------------------------------
 
-#if 0
-
-single conversion
-
-handle start
-offer polling, but if call back is set then enable the interrupt
-External trigger
-
-
-single conversion, continuous mode
-
-offer polling, but if call back is set then enable the interrupt
-
-
-multiple conversion, continuous mode
-
-Channel-wise programmable sampling time
-DMA!!!
-Configurable delay
-
-
-
-
-#endif
-
-
 //-------------------------------------------------------------------------------------------------
 // Include file(s)
 //-------------------------------------------------------------------------------------------------
@@ -72,10 +46,9 @@ static const uint32_t ADC1_DMA_REQUEST = DMA_REQUEST_ADC1;
 static const uint32_t ADC1_DMA_REQUEST = DMA_REQUEST_0;
 #endif
 
-static DMA_Info_t ADC1_DMA_Info =
+static const DMA_Info_t ADC1_DMA_Info =
 {
-    DMA_PRIORITY_LEVEL_HIGH | DMA_MEMORY_SIZE_16_BITS | DMA_PERIPHERAL_SIZE_16_BITS |
-    DMA_MEMORY_INCREMENT | DMA_PERIPHERAL_TO_MEMORY | DMA_MODE_CIRCULAR,
+    DMA_PRIORITY_LEVEL_HIGH | DMA_MEMORY_SIZE_16_BITS | DMA_PERIPHERAL_SIZE_16_BITS | DMA_MEMORY_INCREMENT | DMA_PERIPHERAL_TO_MEMORY | DMA_MODE_CIRCULAR,
     DMA_IFCR_CGIF1,
     DMA1,
     DMA1_Channel1,
@@ -125,19 +98,19 @@ bool ADC_Driver::m_CommonIsItInitialize = false;
 //-------------------------------------------------------------------------------------------------
 ADC_Driver::ADC_Driver(ADC_ID_e ADC_ID)
 {
-    m_IsItInitialize = false;
-    m_IsDMAInitialized = false;
-    m_IsContinuousDMA = false;
-    m_DMATransferError = false;
-    m_DMABufferPrimed = false;
-    m_DMATransferCycles = 0;
-    m_DMASampleCapacity = 0;
+    m_IsItInitialize 	 = false;
+    m_IsDMA_Initialized  = false;
+    m_IsContinuousDMA 	 = false;
+    m_DMA_TransferError  = false;
+    m_DMA_BufferPrimed 	 = false;
+    m_DMA_TransferCycles = 0;
+    m_DMA_SampleCapacity = 0;
 
-    m_NumberOfChannel          = 0;
-    m_NumberOfInjectedChannel  = 0;
-    m_LastConvertedValue       = 0;
-    m_pCallback                = nullptr;
-    m_CallBackType             = ADC_CALLBACK_NONE;
+    m_NumberOfChannel         = 0;
+    m_NumberOfInjectedChannel = 0;
+    m_LastConvertedValue      = 0;
+    m_pCallback               = nullptr;
+    m_CallBackType            = ADC_CALLBACK_NONE;
 
     m_pInfo = (ADC_Info_t*)&m_ConstInfo[ADC_ID];
     m_State = SYS_DEVICE_NOT_PRESENT;
@@ -205,7 +178,7 @@ void ADC_Driver::Initialize(void)
             m_DMA.Initialize(&ADC1_DMA_Info);
             m_DMA.EnableTransmitCompleteInterrupt();
             m_DMA.EnableIRQ();
-            m_IsDMAInitialized = true;
+            m_IsDMA_Initialized = true;
         }
     }
 }
@@ -356,7 +329,7 @@ SystemState_e ADC_Driver::GetStatusSingleConversion(void)
 //-------------------------------------------------------------------------------------------------
 SystemState_e ADC_Driver::StartContinuousConversionDMA(void)
 {
-    if(m_IsDMAInitialized == false)
+    if(m_IsDMA_Initialized == false)
     {
         return SYS_DEVICE_NOT_PRESENT;
     }
@@ -366,13 +339,12 @@ SystemState_e ADC_Driver::StartContinuousConversionDMA(void)
         return SYS_INVALID_PARAMETER;
     }
 
-    if(m_DMATransferError == true)
+    if(m_DMA_TransferError == true)
     {
         return SYS_TRANSFER_ERROR;
     }
 
-    if((m_IsContinuousDMA == true) || (m_State == SYS_BUSY) ||
-       ((m_pInfo->pADCx->CR & (ADC_CR_ADSTART | ADC_CR_ADSTP)) != 0))
+    if((m_IsContinuousDMA == true) || (m_State == SYS_BUSY) || ((m_pInfo->pADCx->CR & (ADC_CR_ADSTART | ADC_CR_ADSTP)) != 0))
     {
         return SYS_BUSY;
     }
@@ -385,8 +357,9 @@ SystemState_e ADC_Driver::StartContinuousConversionDMA(void)
         }
     }
 
-    m_DMASampleCapacity = uint32_t(m_NumberOfChannel) * ADC_DMA_CIRCULAR_FRAME_COUNT;
-    if((m_DMASampleCapacity == 0) || (m_DMASampleCapacity > 0xFFFFU))
+    m_DMA_SampleCapacity = uint32_t(m_NumberOfChannel) * ADC_DMA_CIRCULAR_FRAME_COUNT;
+
+    if((m_DMA_SampleCapacity == 0) || (m_DMA_SampleCapacity > 0xFFFFU))
     {
         return SYS_INVALID_PARAMETER;
     }
@@ -399,22 +372,19 @@ SystemState_e ADC_Driver::StartContinuousConversionDMA(void)
 
     m_DMA.Disable();
     m_DMA.ClearFlag();
-    for(uint32_t Index = 0; Index < m_DMASampleCapacity; Index++)
+
+    for(uint32_t Index = 0; Index < m_DMA_SampleCapacity; Index++)
     {
-        m_DMASamples[Index] = 0;
+        m_DMA_Samples[Index] = 0;
     }
 
-    m_DMA.SetTransfer(const_cast<uint32_t*>(&m_pInfo->pADCx->DR),
-                      const_cast<uint16_t*>(m_DMASamples), m_DMASampleCapacity);
-
+    m_DMA.SetTransfer(const_cast<uint32_t*>(&m_pInfo->pADCx->DR), const_cast<uint16_t*>(m_DMA_Samples), m_DMA_SampleCapacity);
     m_pInfo->pADCx->ISR = ADC_ISR_EOC | ADC_ISR_EOS | ADC_ISR_OVR;
-    MODIFY_REG(m_pInfo->pADCx->CFGR, ADC_CFGR_DMAEN | ADC_CFGR_DMACFG | ADC_CFGR_CONT,
-               ADC_CFGR_DMAEN | ADC_CFGR_DMACFG | ADC_CFGR_CONT);
-
-    m_DMATransferCycles = 0;
-    m_DMATransferError = false;
-    m_DMABufferPrimed = false;
-    m_IsContinuousDMA = true;
+    MODIFY_REG(m_pInfo->pADCx->CFGR, ADC_CFGR_DMAEN | ADC_CFGR_DMACFG | ADC_CFGR_CONT, ADC_CFGR_DMAEN | ADC_CFGR_DMACFG | ADC_CFGR_CONT);
+    m_DMA_TransferCycles = 0;
+    m_DMA_TransferError  = false;
+    m_DMA_BufferPrimed   = false;
+    m_IsContinuousDMA    = true;
     m_DMA.Enable();
     MODIFY_REG(m_pInfo->pADCx->CR, ADC_CR_PROPERTY_BITS, ADC_CR_ADSTART);
     m_State = SYS_READY;
@@ -436,7 +406,7 @@ SystemState_e ADC_Driver::GetLatestChannelSamples(ADC_ChannelID_e Channel, uint1
         return SYS_INVALID_PARAMETER;
     }
 
-    if(m_DMATransferError == true)
+    if(m_DMA_TransferError == true)
     {
         return SYS_TRANSFER_ERROR;
     }
@@ -448,6 +418,7 @@ SystemState_e ADC_Driver::GetLatestChannelSamples(ADC_ChannelID_e Channel, uint1
 
     const ADC_ChannelInfo_t* pTargetChannel = &m_ConstChannelInfo[uint32_t(Channel)];
     uint32_t                 TargetRank = m_NumberOfChannel;
+
     for(uint32_t Rank = 0; Rank < m_NumberOfChannel; Rank++)
     {
         if(m_pChannelInfo[Rank] == pTargetChannel)
@@ -463,9 +434,9 @@ SystemState_e ADC_Driver::GetLatestChannelSamples(ADC_ChannelID_e Channel, uint1
     }
 
     const uint32_t NumberOfChannels = m_NumberOfChannel;
-    const uint32_t FrameCount = ADC_DMA_CIRCULAR_FRAME_COUNT;
-    const uint32_t Capacity = m_DMASampleCapacity;
-    const uint32_t WindowSpan = (uint32_t(SampleCount) - 1U) * NumberOfChannels + 1U;
+    const uint32_t FrameCount       = ADC_DMA_CIRCULAR_FRAME_COUNT;
+    const uint32_t Capacity         = m_DMA_SampleCapacity;
+    const uint32_t WindowSpan       = (uint32_t(SampleCount) - 1U) * NumberOfChannels + 1U;
 
     for(uint32_t Attempt = 0; Attempt < 4; Attempt++)
     {
@@ -474,9 +445,9 @@ SystemState_e ADC_Driver::GetLatestChannelSamples(ADC_ChannelID_e Channel, uint1
             continue;
         }
 
-        const uint32_t CyclesBefore = m_DMATransferCycles;
-        const size_t Remaining = m_DMA.GetLength();
-        const uint32_t CyclesAfterPosition = m_DMATransferCycles;
+        const uint32_t CyclesBefore        = m_DMA_TransferCycles;
+        const size_t Remaining             = m_DMA.GetLength();
+        const uint32_t CyclesAfterPosition = m_DMA_TransferCycles;
 
         if((CyclesBefore != CyclesAfterPosition) || (Remaining > Capacity))
         {
@@ -484,45 +455,45 @@ SystemState_e ADC_Driver::GetLatestChannelSamples(ADC_ChannelID_e Channel, uint1
         }
 
         const uint32_t WritePosition = (Capacity - uint32_t(Remaining)) % Capacity;
-        const uint32_t WriteFrame = WritePosition / NumberOfChannels;
-        const uint32_t WriteRank = WritePosition % NumberOfChannels;
-        const uint32_t LatestFrame = (WriteRank > TargetRank) ?
-                                     WriteFrame : ((WriteFrame + FrameCount - 1U) % FrameCount);
+        const uint32_t WriteFrame    = WritePosition / NumberOfChannels;
+        const uint32_t WriteRank     = WritePosition % NumberOfChannels;
+        const uint32_t LatestFrame   = (WriteRank > TargetRank) ? WriteFrame : ((WriteFrame + FrameCount - 1U) % FrameCount);
 
-        if(m_DMABufferPrimed == false)
+        if(m_DMA_BufferPrimed == false)
         {
-            const uint64_t RankSampleCount = (WritePosition <= TargetRank) ? 0 :
-                                             ((uint64_t(WritePosition) - 1U - TargetRank) /
-                                              NumberOfChannels) + 1U;
-            if(RankSampleCount < SampleCount)
+            const uint64_t RankSampleCount = (WritePosition <= TargetRank) ? 0 : ((uint64_t(WritePosition) - 1U - TargetRank) / NumberOfChannels) + 1U;
+
+			if(RankSampleCount < SampleCount)
             {
                 return SYS_BUSY;
             }
         }
 
         __DMB();
+
         for(uint32_t Index = 0; Index < SampleCount; Index++)
         {
-            const uint32_t FramesBack = uint32_t(SampleCount) - Index - 1U;
-            const uint32_t Frame = (LatestFrame + FrameCount - (FramesBack % FrameCount)) % FrameCount;
+            const uint32_t FramesBack  = uint32_t(SampleCount) - Index - 1U;
+            const uint32_t Frame       = (LatestFrame + FrameCount - (FramesBack % FrameCount)) % FrameCount;
             const uint32_t BufferIndex = Frame * NumberOfChannels + TargetRank;
-            pSamples[Index] = m_DMASamples[BufferIndex];
+            pSamples[Index]            = m_DMA_Samples[BufferIndex];
         }
-        __DMB();
 
-        const uint32_t CyclesAfterCopy = m_DMATransferCycles;
-        const size_t RemainingAfterCopy = m_DMA.GetLength();
-        const uint32_t CyclesAfterLength = m_DMATransferCycles;
+		__DMB();
 
-        if((CyclesBefore != CyclesAfterCopy) || (CyclesAfterCopy != CyclesAfterLength) ||
-           (RemainingAfterCopy > Capacity) || m_DMA.CheckFlag(DMA_ISR_TCIF1))
+        const uint32_t CyclesAfterCopy    = m_DMA_TransferCycles;
+        const size_t   RemainingAfterCopy = m_DMA.GetLength();
+        const uint32_t CyclesAfterLength  = m_DMA_TransferCycles;
+
+        if((CyclesBefore != CyclesAfterCopy) || (CyclesAfterCopy != CyclesAfterLength) || (RemainingAfterCopy > Capacity) || m_DMA.CheckFlag(DMA_ISR_TCIF1))
         {
             continue;
         }
 
         const uint32_t WritePositionAfterCopy = (Capacity - uint32_t(RemainingAfterCopy)) % Capacity;
-        const uint32_t TransfersDuringCopy = (WritePositionAfterCopy + Capacity - WritePosition) % Capacity;
-        if(TransfersDuringCopy >= (Capacity - WindowSpan))
+        const uint32_t TransfersDuringCopy    = (WritePositionAfterCopy + Capacity - WritePosition) % Capacity;
+
+		if(TransfersDuringCopy >= (Capacity - WindowSpan))
         {
             continue;
         }
@@ -542,8 +513,7 @@ SystemState_e ADC_Driver::GetLatestChannelSamples(ADC_ChannelID_e Channel, uint1
 //-------------------------------------------------------------------------------------------------
 SystemState_e ADC_Driver::StopContinuousConversionDMA(void)
 {
-    if((m_IsContinuousDMA == false) && (m_DMATransferError == false) &&
-       ((m_pInfo->pADCx->CR & (ADC_CR_ADSTART | ADC_CR_ADSTP)) == 0))
+    if((m_IsContinuousDMA == false) && (m_DMA_TransferError == false) && ((m_pInfo->pADCx->CR & (ADC_CR_ADSTART | ADC_CR_ADSTP)) == 0))
     {
         return m_State;
     }
@@ -558,8 +528,7 @@ SystemState_e ADC_Driver::StopContinuousConversionDMA(void)
     }
 
     uint32_t Count = 0;
-    while(((m_pInfo->pADCx->CR & (ADC_CR_ADSTART | ADC_CR_ADSTP)) != 0) &&
-          (Count < ADC_READY_TIMEOUT_COUNT))
+    while(((m_pInfo->pADCx->CR & (ADC_CR_ADSTART | ADC_CR_ADSTP)) != 0) && (Count < ADC_READY_TIMEOUT_COUNT))
     {
         Count++;
     }
@@ -572,7 +541,7 @@ SystemState_e ADC_Driver::StopContinuousConversionDMA(void)
 
     CLEAR_BIT(m_pInfo->pADCx->CFGR, ADC_CFGR_DMAEN | ADC_CFGR_DMACFG | ADC_CFGR_CONT);
     m_pInfo->pADCx->ISR = ADC_ISR_EOC | ADC_ISR_EOS | ADC_ISR_OVR;
-    m_DMATransferError = false;
+    m_DMA_TransferError = false;
     m_State = SYS_READY;
     return m_State;
 }
@@ -590,28 +559,30 @@ void ADC_Driver::DMA_IRQHandler(void)
     {
         m_DMA.Disable();
         m_DMA.ClearFlag();
-        m_DMATransferError = true;
-        m_IsContinuousDMA = false;
-        m_State = SYS_TRANSFER_ERROR;
+        m_DMA_TransferError = true;
+        m_IsContinuousDMA   = false;
+        m_State             = SYS_TRANSFER_ERROR;
 
         if((m_pInfo->pADCx->CR & ADC_CR_ADSTART) != 0)
         {
             SET_BIT(m_pInfo->pADCx->CR, ADC_CR_ADSTP);
         }
+
         CLEAR_BIT(m_pInfo->pADCx->CFGR, ADC_CFGR_DMAEN | ADC_CFGR_DMACFG | ADC_CFGR_CONT);
 
         if((m_pCallback != nullptr) && ((m_CallBackType & ADC_CALLBACK_ERROR) != 0))
         {
             m_pCallback->CallbackFunction(ADC_CALLBACK_ERROR, m_pContextERROR);
         }
+
         return;
     }
 
     if(m_DMA.CheckFlag(DMA_ISR_TCIF1))
     {
         m_DMA.ClearFlag();
-        m_DMABufferPrimed = true;
-        m_DMATransferCycles++;
+        m_DMA_BufferPrimed = true;
+        m_DMA_TransferCycles++;
 
         if((m_pCallback != nullptr) && ((m_CallBackType & ADC_CALLBACK_CONVERSION_COMPLETED) != 0))
         {
@@ -712,15 +683,14 @@ SystemState_e ADC_Driver::AddChannelToGroup(ADC_ChannelID_e ChannelID, uint8_t R
         return SYS_BUSY;
     }
 
-    if((uint32_t(ChannelID) >= NB_OF_ADC_CHANNEL) || (Rank == 0) ||
-       (Rank > ADC_NUMBER_OF_RANK_FOR_CONVERSION) || (Rank > (m_NumberOfChannel + 1U)))
+    if((uint32_t(ChannelID) >= NB_OF_ADC_CHANNEL) || (Rank == 0) || (Rank > ADC_NUMBER_OF_RANK_FOR_CONVERSION) || (Rank > (m_NumberOfChannel + 1U)))
     {
         return SYS_INVALID_PARAMETER;
     }
 
     ADC_ChannelInfo_t* pChannel = (ADC_ChannelInfo_t*)&m_ConstChannelInfo[uint32_t(ChannelID)];
-    if((uint32_t(pChannel->ADC_ID) >= NB_OF_ADC_DRIVER) ||
-       (&m_ConstInfo[uint32_t(pChannel->ADC_ID)] != m_pInfo))
+
+	if((uint32_t(pChannel->ADC_ID) >= NB_OF_ADC_DRIVER) || (&m_ConstInfo[uint32_t(pChannel->ADC_ID)] != m_pInfo))
     {
         return SYS_INVALID_PARAMETER;
     }
@@ -803,8 +773,7 @@ SystemState_e ADC_Driver::AddInjectedChannelToGroup(ADC_ChannelID_e ChannelID, u
         m_NumberOfInjectedChannel = Rank;
     }
 
-    MODIFY_REG(m_pInfo->pADCx->JSQR, (SQR_SQ_SET << Shift) | ADC_JSQR_JL,
-               (pChannel->Channel << Shift) | (uint32_t(m_NumberOfInjectedChannel - 1) << ADC_JSQR_JL_Pos));
+    MODIFY_REG(m_pInfo->pADCx->JSQR, (SQR_SQ_SET << Shift) | ADC_JSQR_JL, (pChannel->Channel << Shift) | (uint32_t(m_NumberOfInjectedChannel - 1) << ADC_JSQR_JL_Pos));
 
     return SYS_READY;
 }

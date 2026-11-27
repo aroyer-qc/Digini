@@ -61,7 +61,7 @@ nOS_Mutex MEM2MEM_Mutex;
 //
 //-------------------------------------------------------------------------------------------------
 
-void DMA_Driver::Initialize(DMA_Info_t* pInfo)
+void DMA_Driver::Initialize(const DMA_Info_t* pInfo)
 {
     m_pDMA         = pInfo->pDMA;
     m_Flag         = pInfo->Flag;

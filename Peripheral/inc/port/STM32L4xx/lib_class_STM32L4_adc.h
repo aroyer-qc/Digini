@@ -389,13 +389,13 @@ class ADC_Driver
         ADC_Info_t*                     m_pInfo;
         volatile SystemState_e          m_State;
         bool                            m_IsItInitialize;
-        bool                            m_IsDMAInitialized;
+        bool                            m_IsDMA_Initialized;
         volatile bool                   m_IsContinuousDMA;
-        volatile bool                   m_DMATransferError;
-        volatile bool                   m_DMABufferPrimed;
-        volatile uint32_t               m_DMATransferCycles;
-        uint32_t                        m_DMASampleCapacity;
-        volatile uint16_t               m_DMASamples[ADC_NUMBER_OF_RANK_FOR_CONVERSION * ADC_DMA_CIRCULAR_FRAME_COUNT];
+        volatile bool                   m_DMA_TransferError;
+        volatile bool                   m_DMA_BufferPrimed;
+        volatile uint32_t               m_DMA_TransferCycles;
+        uint32_t                        m_DMA_SampleCapacity;
+        volatile uint16_t               m_DMA_Samples[ADC_NUMBER_OF_RANK_FOR_CONVERSION * ADC_DMA_CIRCULAR_FRAME_COUNT];
 
         CallbackInterface*              m_pCallback;
         int                             m_CallBackType;
@@ -408,7 +408,7 @@ class ADC_Driver
         DMA_Driver                      m_DMA;
         ADC_ChannelInfo_t*              m_pChannelInfo[ADC_NUMBER_OF_RANK_FOR_CONVERSION];                     // this should represent the rank pointer on channel info
         uint8_t                         m_NumberOfInjectedChannel;
-        ADC_ChannelInfo_t*              m_pInjectedChannelInfo[ADC_NUMBER_OF_RANK_FOR_INJECTED_CONVERSION];             // this should represent the rank pointer on channel info
+        ADC_ChannelInfo_t*              m_pInjectedChannelInfo[ADC_NUMBER_OF_RANK_FOR_INJECTED_CONVERSION];    // this should represent the rank pointer on channel info
         static bool                     m_CommonIsItInitialize;
 
         static const ADC_Info_t         m_ConstInfo[NB_OF_ADC_DRIVER];

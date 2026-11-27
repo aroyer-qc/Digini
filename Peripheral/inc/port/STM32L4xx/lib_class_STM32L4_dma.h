@@ -278,7 +278,7 @@ class DMA_Driver
 {
     public:
 
-        void        Initialize                              (DMA_Info_t* pInfo);
+        void        Initialize                              (const DMA_Info_t* pInfo);
         void        SetTransfer                             (void* pSource, void* pDestination, size_t Length);
         void        SetSource                               (void* pSource);
         void        SetDestination                          (void* pDestination);

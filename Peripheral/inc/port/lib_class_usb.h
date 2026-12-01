@@ -32,6 +32,7 @@
  //#include "./Peripheral/inc/port/STM32F1xx/lib_class_STM32F1_usb.h"
 #elif defined STM32F4xx
  #include "./Peripheral/inc/port/interface/lib_class_usb_device.h"
+ #include "./Peripheral/inc/port/STM32F4xx/lib_class_STM32F4_usb_backend.h"
 #elif defined STM32L4xx
  #include "./Peripheral/inc/port/STM32L4xx/lib_class_STM32L4_usb.h"
  #include "./Peripheral/inc/port/STM32L4xx/lib_class_STM32L4_usb_backend.h"

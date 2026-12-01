@@ -32,9 +32,20 @@
 #include "./lib_digini.h"
 #undef  USB_DRIVER_GLOBAL
 
-#if (USE_USB_DRIVER == DEF_ENABLED)
+#if (USE_USB_DRIVER == DEF_ENABLED) && (DIGINI_FATFS_USE_USB_KEY == DEF_ENABLED)
 
 #include "usb_hcd_int.h"
+#define USB_DRIVER_GLOBAL
+#include "./lib_class_STM32F4_usb.h"
+#undef USB_DRIVER_GLOBAL
+
+namespace
+{
+    void USBHostIRQCallback(void)
+    {
+        USB.IRQHandler();
+    }
+}
 
 //-------------------------------------------------------------------------------------------------
 //
@@ -104,6 +115,7 @@ USB_MSC_HostStatus_e CUSB::GetStatus(void)
 void CUSB::Initialize(void)
 {
     m_MSC_HostStatus = USB_MSC_DEV_DETACHED;
+    STM32F4_USB_SetIRQCallback(USBHostIRQCallback);
     USBH_Init(&m_OTG_Core, USB_OTG_HS_CORE_ID, &m_Host, &USBH_MSC_cb, &USR_Callbacks);
     Process();
 }

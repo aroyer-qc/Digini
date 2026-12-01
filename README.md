@@ -3,14 +3,39 @@ GUI and low level library C++
 
 ## USB middleware licensing exception
 
-The shared USB class base and optional HID, MSC and DFU adaptations in [usb/inc](usb/inc) and
-[usb/src](usb/src) are derived from
-STMicroelectronics STM32 USB Device middleware v2.11.6. They retain ST copyright
-and are covered by [SLA0044 Rev6](usb/LICENSE_ST_USB.md), **not MIT**. Their use and
-execution are restricted to STMicroelectronics processing units as specified
-in that license. CDC also uses this shared base, so the same dependency
-conditions apply to CDC-only builds. The original CDC files keep their notices.
-This exception does not relicense the rest of Digini.
+The Digini USB device classes retain their existing class APIs and protocol
+implementations. Their shared base and optional HID, MSC and DFU adaptations in
+[usb/inc](usb/inc) and [usb/src](usb/src) are derived from STMicroelectronics
+STM32 USB Device middleware v2.11.6. They retain ST copyright and are covered
+by [SLA0044 Rev6](usb/LICENSE_ST_USB.md), **not MIT**. Their use and execution
+are restricted to STMicroelectronics processing units as specified in that
+license. CDC also uses this shared base, so the same dependency conditions
+apply to CDC-only builds. The original CDC files keep their notices.
+
+The device protocol core is the official ST middleware, currently v2.11.7;
+Digini adapts it to the STM32L4 PMA controller and routes its class callbacks
+to the Digini classes. The firmware project must include the middleware's
+`Core` sources. This exception does not relicense the rest of Digini.
+
+## USB family port layout
+
+Each family has its middleware configuration and low-level bridge in
+`usb/<family>/`:
+
+| Family | Role | Configuration | Low-level implementation |
+| --- | --- | --- | --- |
+| STM32F4 | Host | `usb/STM32F4/usbh_conf.h` | `usb/STM32F4/usbh_conf.c` |
+| STM32F7 | Host | `usb/STM32F7/usbh_conf.h` | `usb/STM32F7/usbh_conf.c` |
+| STM32L4 | Device | `usb/STM32L4/usbd_conf.h` | `usb/STM32L4/usbd_conf.cpp` |
+
+Use `usbh_conf` for Host and `usbd_conf` for Device on every family. Compile
+the matching implementation and add its family directory to the include
+paths. C bridges use `.c`; bridges calling Digini C++ classes use `.cpp`,
+with C linkage for the ST entry points. Do not put these entry points in
+the peripheral class implementations.
+
+ST's LL prototypes remain in its `usbh_core.h` / `usbd_core.h`; family-specific
+support declarations belong in the matching configuration header.
 
 ![alt text](https://github.com/aroyer-qc/Digini/blob/master/Digini.png)
 

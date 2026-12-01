@@ -94,7 +94,7 @@
 #define CFG_RCC_PLLCFGR_PLLSRC_HSE                  0x00000003U
 
 #define CFG_RCC_CCIPR_CLK48SEL_HSI48                0x00000000U
-#define CFG_RCC_CCIPR_CLK48SEL_PLLQ                 0x00000001U
+#define CFG_RCC_CCIPR_CLK48SEL_PLLQ                 0x08000000U
 
 #define CFG_RCC_BDCR_RTCSEL_NO_CLOCK                0x00000000U
 #define CFG_RCC_BDCR_RTCSEL_LSE                     0x00000100U

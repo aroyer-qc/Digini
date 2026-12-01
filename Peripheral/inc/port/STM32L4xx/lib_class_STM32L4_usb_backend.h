@@ -51,6 +51,8 @@ class STM32L4_USB_PMA_Backend : public USB_DeviceBackend, public CallbackInterfa
         void            HandleInterrupt             (USB_DeviceEventSink& EventSink) override;
         void            ResetEndpoints              (void) override;
         void            ResetNonControlEndpoints    (void) override;
+        void            CloseEndpoint              (uint8_t Endpoint, USB_DeviceDirection_e Direction) override;
+        void            FlushEndpoint              (uint8_t Endpoint, USB_DeviceDirection_e Direction) override;
         void            SetAddress                  (uint8_t Address) override;
         bool            IsAddressed                 (void) const override;
         void            ConfigureEndpoint           (uint8_t Endpoint, USB_DeviceDirection_e Direction,

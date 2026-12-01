@@ -33,6 +33,7 @@
 #endif
 
 #include "./lib_usb_device_backend.h"
+#include "usbd_core.h"
 
 #define USB_CONTROL_PACKET_SIZE 64
 #define DIGINI_USB_DEVICE_CLASSES ((USE_USB_CDC_DRIVER == DEF_ENABLED) || (USE_USB_HID_DRIVER == DEF_ENABLED) || \
@@ -50,6 +51,10 @@ class USB_DeviceDriver : public USB_DeviceEventSink
         void                Process                 (void);
         void                IRQHandler              (void);
         bool                IsConfigured            (void) const;
+        USBD_HandleTypeDef* GetUSBDHandle           (void);
+        USB_DeviceBackend&  GetBackend              (void);
+        static USB_DeviceDriver* GetActiveDevice    (void);
+        void                EndpointHaltCleared     (uint8_t Endpoint);
 
         void                OnUsbBusReset           (void) override;
         void                OnUsbSuspend            (void) override;
@@ -81,6 +86,9 @@ class USB_DeviceDriver : public USB_DeviceEventSink
         virtual bool        ControlReceivePending   (void) const { return false; }
         virtual void        ProcessTask             (void) {}
 #endif
+        virtual USBD_DescriptorsTypeDef* GetDescriptors(void) = 0;
+        virtual const uint8_t* GetClassConfiguration(uint16_t* pLength) const = 0;
+        virtual uint8_t*     GetUserStringDescriptor(uint8_t Index, uint16_t* pLength) { (void)Index; (void)pLength; return nullptr; }
 
         void                SetEndpointState        (uint8_t Endpoint, USB_DeviceDirection_e Direction,
                                                      USB_DeviceEndpointState_e State);
@@ -100,24 +108,30 @@ class USB_DeviceDriver : public USB_DeviceEventSink
         volatile bool       m_Configured;
         volatile bool       m_Suspended;
         uint8_t             m_ControlBuffer[128];
-        uint16_t            m_ControlRemaining;
-        bool                m_ControlZLP;
 #if DIGINI_USB_DEVICE_CLASSES
         bool                m_InInterrupt;
 #endif
 
     private:
 
-        void                Reset                   (void);
-        void                ConfigureEndpoints      (void);
-        void                Setup                   (const uint8_t* pSetup);
-        void                ControlIn               (void);
+        static uint8_t      ClassInit               (USBD_HandleTypeDef* pDevice, uint8_t Configuration);
+        static uint8_t      ClassDeInit             (USBD_HandleTypeDef* pDevice, uint8_t Configuration);
+        static uint8_t      ClassSetup              (USBD_HandleTypeDef* pDevice, USBD_SetupReqTypedef* pRequest);
+        static uint8_t      ClassControlTxComplete  (USBD_HandleTypeDef* pDevice);
+        static uint8_t      ClassControlRxComplete  (USBD_HandleTypeDef* pDevice);
+        static uint8_t      ClassDataIn             (USBD_HandleTypeDef* pDevice, uint8_t Endpoint);
+        static uint8_t      ClassDataOut            (USBD_HandleTypeDef* pDevice, uint8_t Endpoint);
+        static uint8_t*     ClassGetFSConfiguration(uint16_t* pLength);
+        static uint8_t*     ClassGetUserString      (USBD_HandleTypeDef* pDevice, uint8_t Index,
+                                                     uint16_t* pLength);
+        static USB_DeviceDriver* GetDeviceFromHandle(USBD_HandleTypeDef* pDevice);
 
-        const uint8_t*      m_pControlData;
-        bool                m_AddressPending;
-        uint8_t             m_PendingAddress;
-        uint8_t             m_Configuration;
+        USBD_HandleTypeDef m_USBD;
+        uint8_t             m_ConfigurationDescriptor[128];
+        uint16_t            m_ConfigurationDescriptorLength;
+        bool                m_InClassCallback;
         bool                m_Initialized;
+        uint32_t            m_ControlRxCount;
 };
 
 #endif

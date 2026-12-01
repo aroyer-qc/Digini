@@ -209,6 +209,36 @@ void STM32L4_USB_PMA_Backend::ResetNonControlEndpoints(void)
 
 //-------------------------------------------------------------------------------------------------
 //
+//  Function:       CloseEndpoint
+//
+//  Parameter(s):   
+//  Return:         None
+//
+//  Description:    
+//
+//-------------------------------------------------------------------------------------------------
+void STM32L4_USB_PMA_Backend::CloseEndpoint(uint8_t Endpoint, USB_DeviceDirection_e Direction)
+{
+    CheckResult(m_Controller.CloseEndpoint(GetAddress(Endpoint, Direction)));
+}
+
+//-------------------------------------------------------------------------------------------------
+//
+//  Function:       FlushEndpoint
+//
+//  Parameter(s):   
+//  Return:         None
+//
+//  Description:
+//
+//-------------------------------------------------------------------------------------------------
+void STM32L4_USB_PMA_Backend::FlushEndpoint(uint8_t Endpoint, USB_DeviceDirection_e Direction)
+{
+    CheckResult(m_Controller.Flush(GetAddress(Endpoint, Direction)));
+}
+
+//-------------------------------------------------------------------------------------------------
+//
 //  Function:       SetAddress
 //
 //  Parameter(s):   Address
@@ -549,11 +579,6 @@ void STM32L4_USB_PMA_Backend::CallbackFunction(int Type, void* pContext)
         default:
             CheckResult(SYS_WRONG_VALUE);
             return;
-    }
-    if(((Type == USB_CALLBACK_SETUP) || ((Type == USB_CALLBACK_DATA_OUT) && (Endpoint == 0U))) &&
-       (IsEndpointStalled(0, USB_DEVICE_DIRECTION_OUT) == false))
-    {
-        EnableEndpointRx(0, USB_CONTROL_PACKET_SIZE);
     }
 }
 

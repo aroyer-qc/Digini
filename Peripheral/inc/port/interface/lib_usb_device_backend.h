@@ -52,6 +52,8 @@ class USB_DeviceBackend
         virtual void HandleInterrupt(USB_DeviceEventSink& EventSink) = 0;
         virtual void ResetEndpoints(void) = 0;
         virtual void ResetNonControlEndpoints(void) = 0;
+        virtual void CloseEndpoint(uint8_t Endpoint, USB_DeviceDirection_e Direction) = 0;
+        virtual void FlushEndpoint(uint8_t Endpoint, USB_DeviceDirection_e Direction) = 0;
         virtual void SetAddress(uint8_t Address) = 0;
         virtual bool IsAddressed(void) const = 0;
         virtual void ConfigureEndpoint(uint8_t Endpoint, USB_DeviceDirection_e Direction,

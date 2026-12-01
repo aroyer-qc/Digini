@@ -342,6 +342,11 @@ bool USB_DFU_Driver::GetClassDescriptor(uint16_t Value, uint16_t Requested)
            USB_ClassBase::GetClassDescriptor(Value, Requested);
 }
 
+const char* USB_DFU_Driver::GetUserString(uint8_t Index) const
+{
+    return (Index == 4U) ? m_Target.pMemoryLayout : nullptr;
+}
+
 //-------------------------------------------------------------------------------------------------
 //
 //  Function:       HandleClassControlOut

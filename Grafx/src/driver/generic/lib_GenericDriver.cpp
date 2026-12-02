@@ -31,8 +31,63 @@
 #include "./lib_digini.h"
 
 //-------------------------------------------------------------------------------------------------
+// Include file(s) and define(s)
+//-------------------------------------------------------------------------------------------------
 
 #if (DIGINI_USE_GRAFX == DEF_ENABLED)
+
+#if defined(DMA2D)
+#include "./Grafx/inc/driver/STM32/lib_STM32_Generic.h"
+#define GRAFX_PIXEL_FORMAT_VALUE(Name) DMA2D_CONVERSION_##Name
+#else
+#define GRAFX_PIXEL_FORMAT_VALUE(Name) PIXEL_FORMAT_##Name
+#endif
+
+const int32_t GrafxGenDriver::m_PixelFormatTable[PIXEL_FORMAT_COUNT] =
+{
+  #if (GRAFX_COLOR_ARGB8888 == DEF_ENABLED)
+    GRAFX_PIXEL_FORMAT_VALUE(ARGB8888),
+  #endif
+  #if (GRAFX_COLOR_RGB888 == DEF_ENABLED)
+    GRAFX_PIXEL_FORMAT_VALUE(RGB888),
+  #endif
+  #if (GRAFX_COLOR_RGB565 == DEF_ENABLED)
+    GRAFX_PIXEL_FORMAT_VALUE(RGB565),
+  #endif
+  #if (GRAFX_COLOR_ARGB1555 == DEF_ENABLED)
+    GRAFX_PIXEL_FORMAT_VALUE(ARGB1555),
+  #endif
+  #if (GRAFX_COLOR_ARGB4444 == DEF_ENABLED)
+    GRAFX_PIXEL_FORMAT_VALUE(ARGB4444),
+  #endif
+  #if (GRAFX_COLOR_L8 == DEF_ENABLED)
+    GRAFX_PIXEL_FORMAT_VALUE(L8),
+  #endif
+  #if (GRAFX_COLOR_AL44 == DEF_ENABLED)
+    GRAFX_PIXEL_FORMAT_VALUE(AL44),
+  #endif
+  #if (GRAFX_COLOR_AL88 == DEF_ENABLED)
+    GRAFX_PIXEL_FORMAT_VALUE(AL88),
+  #endif
+  #if (GRAFX_COLOR_L4 == DEF_ENABLED)
+    GRAFX_PIXEL_FORMAT_VALUE(L4),
+  #endif
+  #if (GRAFX_COLOR_A8 == DEF_ENABLED)
+    GRAFX_PIXEL_FORMAT_VALUE(A8),
+  #endif
+  #if (GRAFX_COLOR_A4 == DEF_ENABLED)
+    GRAFX_PIXEL_FORMAT_VALUE(A4),
+  #endif
+  #if (GRAFX_COLOR_RGB332 == DEF_ENABLED)
+    PIXEL_FORMAT_RGB332,
+  #endif
+  #if (GRAFX_COLOR_RGB444 == DEF_ENABLED)
+    PIXEL_FORMAT_RGB444,
+  #endif
+    -1
+};
+
+#undef GRAFX_PIXEL_FORMAT_VALUE
 
 //-------------------------------------------------------------------------------------------------
 //

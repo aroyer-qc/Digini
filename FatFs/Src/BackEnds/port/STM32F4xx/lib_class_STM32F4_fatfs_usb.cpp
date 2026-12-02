@@ -30,9 +30,10 @@
 
 #include "./lib_digini.h"
 #include "./Peripheral/inc/port/lib_class_usb.h"
-#include "usb_hcd.h"
 
 #if (DIGINI_FATFS_USE_USB_KEY == DEF_ENABLED)
+
+#include "usb_hcd.h"
 
 //-------------------------------------------------------------------------------------------------
 //

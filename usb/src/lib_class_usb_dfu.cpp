@@ -12,7 +12,7 @@
 
 #include "lib_digini.h"
 
-#if (USE_USB_DRIVER == DEF_ENABLED) && \
+#if (USE_USB_DRIVER == DEF_ENABLED) && (USE_USB_DEVICE_DRIVER == DEF_ENABLED) && \
     ((USE_USB_DFU_DRIVER == DEF_ENABLED) || (USE_USB_DFU_RUNTIME_DRIVER == DEF_ENABLED))
 
 //-------------------------------------------------------------------------------------------------
@@ -62,13 +62,13 @@ const uint8_t* USB_DFU_Base::GetConfiguration(uint16_t* pLength) const
 
 //-------------------------------------------------------------------------------------------------
 //
-//  Function:       HandleClassEndpointRx
+//  Function:       HandleClassEndpointRX
 //  Parameter(s):   Endpoint
 //  Return:         None
 //  Description:    Reject impossible non-control endpoint notifications.
 //
 //-------------------------------------------------------------------------------------------------
-void USB_DFU_Base::HandleClassEndpointRx(uint8_t Endpoint)
+void USB_DFU_Base::HandleClassEndpointRX(uint8_t Endpoint)
 {
     (void)Endpoint;
     StallControl();
@@ -76,13 +76,13 @@ void USB_DFU_Base::HandleClassEndpointRx(uint8_t Endpoint)
 
 //-------------------------------------------------------------------------------------------------
 //
-//  Function:       HandleClassEndpointTx
+//  Function:       HandleClassEndpointTX
 //  Parameter(s):   Endpoint
 //  Return:         None
 //  Description:    Reject impossible non-control endpoint notifications.
 //
 //-------------------------------------------------------------------------------------------------
-void USB_DFU_Base::HandleClassEndpointTx(uint8_t Endpoint)
+void USB_DFU_Base::HandleClassEndpointTX(uint8_t Endpoint)
 {
     (void)Endpoint;
     StallControl();

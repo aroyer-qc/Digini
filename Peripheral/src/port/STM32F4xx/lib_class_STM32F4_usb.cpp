@@ -32,7 +32,7 @@
 #include "./lib_digini.h"
 #undef  USB_DRIVER_GLOBAL
 
-#if (USE_USB_DRIVER == DEF_ENABLED)
+#if (USE_USB_DRIVER == DEF_ENABLED) && (USE_USB_HOST_DRIVER == DEF_ENABLED) && (DIGINI_FATFS_USE_USB_KEY == DEF_ENABLED)
 
 #include "usb_hcd_int.h"
 

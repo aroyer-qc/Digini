@@ -32,7 +32,7 @@
 #include "lib_digini.h"
 #undef USB_DRIVER_GLOBAL
 
-#if (USE_USB_DRIVER == DEF_ENABLED) && defined(STM32L4xx)
+#if (USE_USB_DRIVER == DEF_ENABLED) && (USE_USB_DEVICE_DRIVER == DEF_ENABLED) && defined(STM32L4xx)
 
 extern "C" void DebugTrap(int32_t IRQ_Number);
 

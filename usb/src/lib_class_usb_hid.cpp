@@ -12,7 +12,7 @@
 
 #include "lib_digini.h"
 
-#if (USE_USB_DRIVER == DEF_ENABLED) && \
+#if (USE_USB_DRIVER == DEF_ENABLED) && (USE_USB_DEVICE_DRIVER == DEF_ENABLED) && \
     ((USE_USB_HID_DRIVER == DEF_ENABLED) || (USE_USB_CUSTOM_HID_DRIVER == DEF_ENABLED))
 
 //-------------------------------------------------------------------------------------------------
@@ -260,13 +260,13 @@ void USB_HID_Base::ControlReceiveComplete(uint16_t Length)
 
 //-------------------------------------------------------------------------------------------------
 //
-//  Function:       HandleClassEndpointRx
+//  Function:       HandleClassEndpointRX
 //  Parameter(s):   Endpoint
 //  Return:         None
 //  Description:    Keep interrupt OUT NAKed until the task consumes its report.
 //
 //-------------------------------------------------------------------------------------------------
-void USB_HID_Base::HandleClassEndpointRx(uint8_t Endpoint)
+void USB_HID_Base::HandleClassEndpointRX(uint8_t Endpoint)
 {
     if((Endpoint == 1) && m_OutPending)
     {
@@ -288,13 +288,13 @@ void USB_HID_Base::HandleClassEndpointRx(uint8_t Endpoint)
 
 //-------------------------------------------------------------------------------------------------
 //
-//  Function:       HandleClassEndpointTx
+//  Function:       HandleClassEndpointTX
 //  Parameter(s):   Endpoint
 //  Return:         None
 //  Description:    Release the retained interrupt IN report.
 //
 //-------------------------------------------------------------------------------------------------
-void USB_HID_Base::HandleClassEndpointTx(uint8_t Endpoint)
+void USB_HID_Base::HandleClassEndpointTX(uint8_t Endpoint)
 {
     if(Endpoint == 1)
     {

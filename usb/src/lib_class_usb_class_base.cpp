@@ -12,7 +12,7 @@
 
 #include "lib_digini.h"
 
-#if (USE_USB_DRIVER == DEF_ENABLED) && DIGINI_USB_DEVICE_CLASSES
+#if (USE_USB_DRIVER == DEF_ENABLED) && (USE_USB_DEVICE_DRIVER == DEF_ENABLED) && DIGINI_USB_DEVICE_CLASSES
 
 USB_ClassBase* USB_ClassBase::s_pActive = nullptr;
 uint8_t USB_ClassBase::s_StringDescriptor[USBD_MAX_STR_DESC_SIZ] = {};

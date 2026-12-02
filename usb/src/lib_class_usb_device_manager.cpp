@@ -32,7 +32,7 @@
 #include "lib_digini.h"
 #undef USB_DEVICE_MANAGER_GLOBAL
 
-#if (USE_USB_DRIVER == DEF_ENABLED)
+#if (USE_USB_DRIVER == DEF_ENABLED) && (USE_USB_DEVICE_DRIVER == DEF_ENABLED)
 
 //-------------------------------------------------------------------------------------------------
 // Private variable(s) and constant(s)

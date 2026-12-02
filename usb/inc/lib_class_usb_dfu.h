@@ -14,7 +14,7 @@
 
 //-------------------------------------------------------------------------------------------------
 
-#if (USE_USB_DRIVER == DEF_ENABLED) && ((USE_USB_DFU_DRIVER == DEF_ENABLED) || (USE_USB_DFU_RUNTIME_DRIVER == DEF_ENABLED))
+#if (USE_USB_DRIVER == DEF_ENABLED) && (USE_USB_DEVICE_DRIVER == DEF_ENABLED) && ((USE_USB_DFU_DRIVER == DEF_ENABLED) || (USE_USB_DFU_RUNTIME_DRIVER == DEF_ENABLED))
 
 //-------------------------------------------------------------------------------------------------
 // Include file(s)
@@ -70,8 +70,8 @@ class USB_DFU_Base : public USB_ClassBase
                             USB_DFU_Base            (USB_DeviceBackend& Backend, const USB_DeviceIdentity_t& Identity, bool Runtime);
         void                ConfigureClassEndpoints (void) override;
         const uint8_t*      GetConfiguration        (uint16_t* pLength) const override;
-        void                HandleClassEndpointRx   (uint8_t Endpoint) override;
-        void                HandleClassEndpointTx   (uint8_t Endpoint) override;
+        void                HandleClassEndpointRX   (uint8_t Endpoint) override;
+        void                HandleClassEndpointTX   (uint8_t Endpoint) override;
         bool                IsEndpointAvailable     (uint8_t Endpoint, bool In) const override;
         void                ProcessClass            (void) override;
 

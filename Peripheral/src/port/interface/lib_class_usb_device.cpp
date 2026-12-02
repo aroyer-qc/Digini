@@ -6,7 +6,7 @@
 
 #include "../../../../lib_digini.h"
 
-#if (USE_USB_DRIVER == DEF_ENABLED)
+#if (USE_USB_DRIVER == DEF_ENABLED) && (USE_USB_DEVICE_DRIVER == DEF_ENABLED)
 
 static USB_DeviceDriver* s_pActiveUSBDevice = nullptr;
 
@@ -388,7 +388,7 @@ uint8_t USB_DeviceDriver::ClassDataIn(USBD_HandleTypeDef* pDevice, uint8_t Endpo
         return USBD_FAIL;
     }
 
-    pDriver->HandleClassEndpointTx(Endpoint);
+    pDriver->HandleClassEndpointTX(Endpoint);
     return USBD_OK;
 }
 
@@ -400,7 +400,7 @@ uint8_t USB_DeviceDriver::ClassDataOut(USBD_HandleTypeDef* pDevice, uint8_t Endp
         return USBD_FAIL;
     }
 
-    pDriver->HandleClassEndpointRx(Endpoint);
+    pDriver->HandleClassEndpointRX(Endpoint);
     return USBD_OK;
 }
 

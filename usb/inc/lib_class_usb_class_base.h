@@ -20,7 +20,7 @@
 
 //-------------------------------------------------------------------------------------------------
 
-#if (USE_USB_DRIVER == DEF_ENABLED) && DIGINI_USB_DEVICE_CLASSES
+#if (USE_USB_DRIVER == DEF_ENABLED) && (USE_USB_DEVICE_DRIVER == DEF_ENABLED) && DIGINI_USB_DEVICE_CLASSES
 
 //-------------------------------------------------------------------------------------------------
 // Typedef(s)

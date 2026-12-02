@@ -51,17 +51,21 @@
 //
 //  Name:           Initialize
 //
-//  Parameter(s):   SerialPortInterface*    pSerialPort       Serial transport to use.
-//  Return:         None
+//  Parameter(s):   SerialPortInterface*    pSerialPort         Serial transport to use.
+//                  bool                    InitializeTransport Initialize the transport when true.
+//  Return:         Initialization status
 //
 //  Description:    Initialize command line interface
 //
 //  Note(s):
 //
 //-------------------------------------------------------------------------------------------------
-void Console::Initialize(SerialPortInterface* pSerialPort)
+SystemState_e Console::Initialize(SerialPortInterface* pSerialPort, bool InitializeTransport)
 {
-    uint8_t* pBuffer;
+    if(pSerialPort == nullptr)
+    {
+        return SYS_NULLPTR;
+    }
 
     m_pSerialPort           = pSerialPort;
     //m_IsItOnHold            = false;
@@ -82,12 +86,24 @@ void Console::Initialize(SerialPortInterface* pSerialPort)
         m_pChildProcess[i]  = nullptr;
     }
 
-    pSerialPort->InitializeTransport();
     m_Fifo.Initialize(CON_FIFO_PARSER_RX_SIZE);
-    pBuffer = m_Fifo.GetBufferPointer();
 
-    nOS_SemCreate(&m_RX_IdleSem, 0, CON_RX_NB_OF_SEMAPHORE_COUNT);
-    pSerialPort->SetReceiveBuffer(pBuffer, CON_FIFO_PARSER_RX_SIZE);
+    if(m_Fifo.GetBufferPointer() == nullptr)
+    {
+        return SYS_FAIL_MEMORY_ALLOCATION;
+    }
+
+    if(nOS_SemCreate(&m_RX_IdleSem, 0, CON_RX_NB_OF_SEMAPHORE_COUNT) != NOS_OK)
+    {
+        return SYS_INITIALIZATION_FAIL;
+    }
+
+    if(InitializeTransport)
+    {
+        pSerialPort->InitializeTransport();
+    }
+
+    pSerialPort->SetReceiveFifo(&m_Fifo, CON_FIFO_PARSER_RX_SIZE);
     pSerialPort->RegisterReceiveCallback(this);
     pSerialPort->EnableReceiveCallbacks(SERIAL_CALLBACK_RX_NOT_EMPTY | SERIAL_CALLBACK_RX_IDLE |
                                                                                 SERIAL_CALLBACK_TX_COMPLETED | SERIAL_CALLBACK_RX_ERROR);
@@ -95,6 +111,8 @@ void Console::Initialize(SerialPortInterface* pSerialPort)
     m_InTrapForCommentLine = false;
     m_IsItIdle             = true;
   #endif
+
+    return SYS_READY;
 }
 
 //-------------------------------------------------------------------------------------------------
@@ -213,6 +231,7 @@ void Console::ReleaseControl(void)
 //  Description:    Common function to format string and send it to console.
 //
 //-------------------------------------------------------------------------------------------------
+#if (DIGINI_USE_LABEL == DEF_ENABLED)
 size_t Console::Printf(Label_e Label, ...)
 {
     va_list     vaArg;
@@ -222,6 +241,7 @@ size_t Console::Printf(Label_e Label, ...)
     va_start(vaArg, Label);
     return Printf(pFormat, &vaArg);
 }
+#endif
 
 //-------------------------------------------------------------------------------------------------
 //
@@ -342,6 +362,7 @@ void Console::PrintSerialLog(SystemDebugLevel_e Level, const char* pFormat, va_l
     }
 }
 #endif
+
 //-------------------------------------------------------------------------------------------------
 //
 //  Name:           SendData
@@ -359,6 +380,26 @@ void Console::PrintSerialLog(SystemDebugLevel_e Level, const char* pFormat, va_l
 SystemState_e Console::SendData(const uint8_t* p_BufferTX, size_t* pSizeTX)
 {
     return m_pSerialPort->SendData(p_BufferTX, pSizeTX);
+}
+
+//-------------------------------------------------------------------------------------------------
+//
+//  Name:           Read
+//
+//  Parameter(s):   pBuffer      Destination buffer.
+//                  BytesToRead Maximum number of bytes to read.
+//  Return:         Number of bytes read.
+//
+//  Description:    Read from the receive FIFO while protecting it from interrupt updates.
+//
+//-------------------------------------------------------------------------------------------------
+size_t Console::Read(void* pBuffer, size_t BytesToRead)
+{
+    nOS_StatusReg Status;
+    nOS_EnterCritical(Status);
+    size_t Count = m_Fifo.Read(pBuffer, BytesToRead);
+    nOS_LeaveCritical(Status);
+    return Count;
 }
 
 //-------------------------------------------------------------------------------------------------
@@ -400,12 +441,12 @@ void Console::LockDisplay(bool State)
 //-------------------------------------------------------------------------------------------------
 void Console::DisplayTimeDateStamp(Date_t* pDate, Time_t* pTime)
 {
-    Printf(CON_SIZE_NONE, CON_TIME_DATE_STAMP, pDate->Year,
-                                               pDate->Month,
-                                               pDate->Day,
-                                               pTime->Hour,
-                                               pTime->Minute,
-                                               pTime->Second);
+    Printf(CON_TIME_DATE_STAMP, pDate->Year,
+                                pDate->Month,
+                                pDate->Day,
+                                pTime->Hour,
+                                pTime->Minute,
+                                pTime->Second);
 }
 
 //-------------------------------------------------------------------------------------------------
@@ -470,7 +511,6 @@ bool Console::GetString(char* pBuffer, size_t Size)
 //  Note(s):
 //
 //-------------------------------------------------------------------------------------------------
-// bool Console::IsItA_Comma(give pointer to fifo or value)
 bool Console::IsItA_Comma(void)
 {
     bool Result = false;
@@ -502,7 +542,6 @@ bool Console::IsItA_Comma(void)
 //  Note(s):
 //
 //-------------------------------------------------------------------------------------------------
-// bool Console::GetAtoi(,,,, give pointer to fifo or value)
 bool Console::GetAtoi(int32_t* pValue, int32_t Min, int32_t Max, uint8_t Base)
 {
     uint32_t Size;

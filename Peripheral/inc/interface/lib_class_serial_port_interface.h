@@ -14,6 +14,7 @@
 #include <stdint.h>
 #include "./Digini/inc/lib_typedef.h"
 #include "./Digini/inc/lib_class_cbi.h"
+#include "./Utility/inc/lib_fifo.h"
 
 //-------------------------------------------------------------------------------------------------
 // Type definition(s)
@@ -46,11 +47,13 @@ class SerialPortInterface
 {
     public:
 
-        virtual void InitializeTransport(void) = 0;
-        virtual void SetReceiveBuffer(uint8_t* pBuffer, size_t Capacity) = 0;
+        virtual void InitializeTransport(void) 								= 0;
+        virtual void SetReceiveBuffer(uint8_t* pBuffer, size_t Capacity) 	= 0;
+    	// Attach the FIFO storage to a serial transport
+        virtual void SetReceiveFifo(FIFO_Buffer* pFifo, size_t Capacity)	{ SetReceiveBuffer(pFifo->GetBufferPointer(), Capacity); }
         virtual SystemState_e SendData(const uint8_t* pData, size_t* pSize) = 0;
-        virtual void RegisterReceiveCallback(CallbackInterface* pCallback) = 0;
-        virtual void EnableReceiveCallbacks(int CallbackTypes) = 0;
+        virtual void RegisterReceiveCallback(CallbackInterface* pCallback) 	= 0;
+        virtual void EnableReceiveCallbacks(int CallbackTypes) 				= 0;
 };
 
 //-------------------------------------------------------------------------------------------------

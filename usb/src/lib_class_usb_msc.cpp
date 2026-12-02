@@ -12,7 +12,7 @@
 
 #include "lib_digini.h"
 
-#if (USE_USB_DRIVER == DEF_ENABLED) && (USE_USB_MSC_DRIVER == DEF_ENABLED)
+#if (USE_USB_DRIVER == DEF_ENABLED) && (USE_USB_DEVICE_DRIVER == DEF_ENABLED) && (USE_USB_MSC_DRIVER == DEF_ENABLED)
 
 //-------------------------------------------------------------------------------------------------
 //
@@ -185,13 +185,13 @@ void USB_MSC_Driver::ControlReceiveComplete(uint16_t Length)
 
 //-------------------------------------------------------------------------------------------------
 //
-//  Function:       HandleClassEndpointRx
+//  Function:       HandleClassEndpointRX
 //  Parameter(s):   Endpoint
 //  Return:         None
 //  Description:    Validate CBW framing or assemble one bounded media block.
 //
 //-------------------------------------------------------------------------------------------------
-void USB_MSC_Driver::HandleClassEndpointRx(uint8_t Endpoint)
+void USB_MSC_Driver::HandleClassEndpointRX(uint8_t Endpoint)
 {
     if(Endpoint != 1)
     {
@@ -250,13 +250,13 @@ void USB_MSC_Driver::HandleClassEndpointRx(uint8_t Endpoint)
 
 //-------------------------------------------------------------------------------------------------
 //
-//  Function:       HandleClassEndpointTx
+//  Function:       HandleClassEndpointTX
 //  Parameter(s):   Endpoint
 //  Return:         None
 //  Description:    Account acknowledged data and advance the BOT IN phase.
 //
 //-------------------------------------------------------------------------------------------------
-void USB_MSC_Driver::HandleClassEndpointTx(uint8_t Endpoint)
+void USB_MSC_Driver::HandleClassEndpointTX(uint8_t Endpoint)
 {
     if(Endpoint != 1)
     {

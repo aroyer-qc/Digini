@@ -40,14 +40,16 @@
 // Define(s)
 //-------------------------------------------------------------------------------------------------
 
+#ifndef CON_FIFO_PARSER_RX_SIZE
 #define CON_FIFO_PARSER_RX_SIZE         64
+#endif
 #define CON_SIZE_NONE                   0
 #define CON_SERIAL_OUT_SIZE             256
 #define CON_TIME_DATE_STAMP             "%04u-%02u-%02u %2u:%02u:%02u: "
 #define CON_NOT_CONNECTED               0
 #define CON_NUMBER_OF_DEBUG_LEVEL       16
 
-#define DEBUG_PrintSerialLog           DebugConsole.PrintSerialLog
+#define DEBUG_PrintSerialLog            DebugConsole.PrintSerialLog
 
 //-------------------------------------------------------------------------------------------------
 // Typedef(s)
@@ -70,7 +72,7 @@ class Console : public CallbackInterface
 {
     public:
 
-        void                        Initialize                 (SerialPortInterface* pSerialPort);
+        SystemState_e               Initialize                 (SerialPortInterface* pSerialPort, bool InitializeTransport = true);
         void                        Process                    (void);
         void                        GiveControlToChildProcess  (ChildProcessInterface* pChildProcess);
         void                        ReleaseControl             (void);
@@ -80,7 +82,9 @@ class Console : public CallbackInterface
         bool                        GetAtoi                    (int32_t* pValue, int32_t Min, int32_t Max, uint8_t Base);
         bool                        IsItA_Comma                (void);
         bool                        IsItAnEOL                  (void);
+      #if (DIGINI_USE_LABEL == DEF_ENABLED)
         size_t                      Printf                     (Label_e Label, ...);
+      #endif
         size_t                      Printf                     (const char* pFormat, ...);
         size_t                      Printf                     (const char* pFormat, va_list* p_vaArg);
       #if (CON_USE_DEBUG_LOG == DEF_ENABLED) || (VT100_USE_LOG_WINDOW == DEF_ENABLED)
@@ -98,7 +102,7 @@ class Console : public CallbackInterface
         inline void                 SetTailBackward            (size_t Size)                                   { m_Fifo.SetTailBackward(Size);               }
         inline void                 SetHeadForward             (size_t Size)                                   { m_Fifo.SetHeadForward(Size);                }
         inline void                 SetHeadBackward            (size_t Size)                                   { m_Fifo.SetHeadBackward(Size);               }
-        inline size_t               Read                       (void* pBuffer, size_t BytesToRead)             { return m_Fifo.Read(pBuffer, BytesToRead);   }
+        size_t                      Read                       (void* pBuffer, size_t BytesToRead);
         inline size_t               Write                      (const void *pBuffer, size_t BytesToWrite)      { return m_Fifo.Write(pBuffer, BytesToWrite); }
         inline int32_t              At                         (size_t Offset)                                 { return m_Fifo.At(Offset);                   }
         inline size_t               Flush                      (size_t BytesToFlush)                           { return m_Fifo.Flush(BytesToFlush);          }

@@ -80,7 +80,10 @@ nOS_Error ClassTaskCOMM::Initialize(Console* pConsole, SerialPortInterface* pSer
     m_pConsole = pConsole;
 
     // Uart console Command Line and VT100 terminal
-    m_pConsole->Initialize(pSerialPort);
+    if(m_pConsole->Initialize(pSerialPort) != SYS_READY)
+    {
+        return NOS_E_INIT;
+    }
 
     Error = nOS_ThreadCreate(&m_Handle,
                              ClassTaskCOMM_Wrapper,

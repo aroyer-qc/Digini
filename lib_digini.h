@@ -79,7 +79,7 @@
 
 #include "driver_cfg.h"
 #if (USE_USB_DRIVER == DEF_ENABLED)
-#include "usb_cfg.h"
+#include "./usb/inc/lib_usb_config.h"
 #endif
 #include "bsp_io_def.h"
 #include "dma_cfg.h"
@@ -273,7 +273,7 @@ class NetworkContext;
 #include "./Peripheral/inc/port/lib_class_uart.h"
 #endif
 
-#if (USE_USB_DRIVER == DEF_ENABLED)
+#if (USE_USB_DRIVER == DEF_ENABLED) && (USE_USB_DEVICE_DRIVER == DEF_ENABLED)
 // The shared class base and ST-derived profiles retain their SLA0044 conditions.
 #include "./usb/inc/lib_class_usb_class_base.h"
 #include "./usb/inc/lib_class_usb_cdc.h"
@@ -282,6 +282,8 @@ class NetworkContext;
 #include "./usb/inc/lib_class_usb_hid.h"
 #include "./usb/inc/lib_class_usb_msc.h"
 #include "./usb/inc/lib_class_usb_dfu.h"
+#elif (USE_USB_DRIVER == DEF_ENABLED) && (USE_USB_HOST_DRIVER == DEF_ENABLED)
+#include "./Peripheral/inc/port/lib_class_usb.h"
 #endif
 
 //-------------------------------------------------------------------------------------------------

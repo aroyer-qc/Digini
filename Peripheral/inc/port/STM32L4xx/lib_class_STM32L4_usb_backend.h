@@ -26,7 +26,7 @@
 
 #pragma once
 
-#if (USE_USB_DRIVER == DEF_ENABLED) && defined(STM32L4xx)
+#if (USE_USB_DRIVER == DEF_ENABLED) && (USE_USB_DEVICE_DRIVER == DEF_ENABLED) && defined(STM32L4xx)
 
 //-------------------------------------------------------------------------------------------------
 // Include file(s)

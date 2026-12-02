@@ -12,7 +12,7 @@
 
 #pragma once
 
-#if (USE_USB_DRIVER == DEF_ENABLED) && (USE_USB_MSC_DRIVER == DEF_ENABLED)
+#if (USE_USB_DRIVER == DEF_ENABLED) && (USE_USB_DEVICE_DRIVER == DEF_ENABLED) && (USE_USB_MSC_DRIVER == DEF_ENABLED)
 
 #include "lib_class_usb_class_base.h"
 
@@ -48,8 +48,8 @@ class USB_MSC_Driver : public USB_ClassBase
         bool                HandleClassSetup        (uint8_t Type, uint8_t Request, uint16_t Value,
                                                      uint16_t Index, uint16_t Length) override;
         void                ControlReceiveComplete  (uint16_t Length) override;
-        void                HandleClassEndpointRx   (uint8_t Endpoint) override;
-        void                HandleClassEndpointTx   (uint8_t Endpoint) override;
+        void                HandleClassEndpointRX   (uint8_t Endpoint) override;
+        void                HandleClassEndpointTX   (uint8_t Endpoint) override;
         void                HandleEndpointHaltCleared(uint8_t Endpoint) override;
         bool                IsEndpointAvailable     (uint8_t Endpoint, bool In) const override;
         void                ProcessClass            (void) override;

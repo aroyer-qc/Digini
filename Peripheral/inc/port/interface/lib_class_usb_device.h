@@ -26,7 +26,7 @@
 
 #pragma once
 
-#if (USE_USB_DRIVER == DEF_ENABLED)
+#if (USE_USB_DRIVER == DEF_ENABLED) && (USE_USB_DEVICE_DRIVER == DEF_ENABLED)
 
 #if (USE_USB_AUDIO_DRIVER == DEF_ENABLED)
 #error USB Audio device class is not implemented
@@ -75,8 +75,8 @@ class USB_DeviceDriver : public USB_DeviceEventSink
                                                      uint16_t Index, uint16_t Length) = 0;
         virtual void        CancelClassControl      (void) = 0;
         virtual void        HandleClassControlOut   (const uint8_t* pData, uint16_t Length) = 0;
-        virtual void        HandleClassEndpointRx   (uint8_t Endpoint) = 0;
-        virtual void        HandleClassEndpointTx   (uint8_t Endpoint) = 0;
+        virtual void        HandleClassEndpointRX   (uint8_t Endpoint) = 0;
+        virtual void        HandleClassEndpointTX   (uint8_t Endpoint) = 0;
         virtual void        HandleEndpointHaltCleared (uint8_t Endpoint) = 0;
         virtual bool        IsEndpointAvailable     (uint8_t Endpoint, bool In) const = 0;
         virtual uint8_t     GetInterfaceCount       (void) const = 0;

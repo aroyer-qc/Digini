@@ -162,7 +162,7 @@
 
 #include "clock_cfg.h"
 
-#if (CFG_I2S_SOURCE_MUX == CFG_I2S_PLLI2S_R) && (CFG_ENABLE_PLLI2S == 0)
+#if (CFG_I2S_SOURCE_MUX == CFG_I2S_PLLI2S_R) && (CFG_ENABLE_PLLI2S != 0)
   #error "PLLI2S must be enabled when selected as the I2S clock source"
 #endif
 

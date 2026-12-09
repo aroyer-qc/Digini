@@ -326,7 +326,7 @@ void WidgetRotaryDial::Draw(ServiceReturn_t* pService)
 		((ServiceType1_t*)pService)->Data = ((i % 6) != 0) ? ' ' : (i / 6) + '0';
 
 		RotaryOffset += i;
-		RotaryOffset % 60;
+		RotaryOffset %= 60;
 		ComputeCircularPlacement(m_pRotaryDial->Arc.Circle.Pos.X, m_pRotaryDial->Arc.Circle.Pos.Y, m_pRotaryDial->Arc.Circle.Radius, RotaryOffset, &Text.Box.Pos.X,  &Text.Box.Pos.Y, m_pRotaryDial->RotationTable);
 
 		if((Text.Box.Pos.X < 320) && (Text.Box.Pos.Y < 220))

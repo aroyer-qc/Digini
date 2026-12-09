@@ -65,6 +65,12 @@
 #define DMA_DISABLED                        (0x8000U)       // To disable DMA if not needed Reserved Bits in the register
 #define DMA_MASK_FOR_DISABLED               ~(0x8000U)
 
+#if defined(DMA2)
+  #define DMA2_SUPPORT                      DEF_ENABLED
+#else
+  #define DMA2_SUPPORT                      DEF_DISABLED
+#endif
+
 #if (DIGINI_USE_DMA_MEM2MEM_FUNCTION == DEF_ENABLED)
   #define USE_DMA1                    1
   #define USE_DMA2                    2
@@ -100,39 +106,39 @@
   #if (DMA_MEM2MEM_CHANNEL == USE_CHANNEL1)
     #define DMA_TCIF                DMA_ISR_TCIF1
     #define DMA_ERRIF               DMA_ISR_TEIF1
-    #define DMA_FLAG                DMA_IFCR_CGIF1
+    #define DMA_FLAG                (DMA_IFCR_CTCIF1 | DMA_IFCR_CHTIF1 | DMA_IFCR_CTEIF1 | DMA_IFCR_CGIF1)
   #elif (DMA_MEM2MEM_CHANNEL == USE_CHANNEL2)
     #define DMA_TCIF                DMA_ISR_TCIF2
     #define DMA_ERRIF               DMA_ISR_TEIF2
-    #define DMA_FLAG                DMA_IFCR_CGIF2
+    #define DMA_FLAG                (DMA_IFCR_CTCIF2 | DMA_IFCR_CHTIF2 | DMA_IFCR_CTEIF2 | DMA_IFCR_CGIF2)
   #elif (DMA_MEM2MEM_CHANNEL == USE_CHANNEL3)
     #define DMA_TCIF                DMA_ISR_TCIF3
     #define DMA_ERRIF               DMA_ISR_TEIF3
-    #define DMA_FLAG                DMA_IFCR_CGIF3
+    #define DMA_FLAG                (DMA_IFCR_CTCIF3 | DMA_IFCR_CHTIF3 | DMA_IFCR_CTEIF3 | DMA_IFCR_CGIF3)
   #elif (DMA_MEM2MEM_CHANNEL == USE_CHANNEL4)
     #define DMA_TCIF                DMA_ISR_TCIF4
     #define DMA_ERRIF               DMA_ISR_TEIF4
-    #define DMA_FLAG                DMA_IFCR_CGIF4
+    #define DMA_FLAG                (DMA_IFCR_CTCIF4 | DMA_IFCR_CHTIF4 | DMA_IFCR_CTEIF4 | DMA_IFCR_CGIF4)
   #elif (DMA_MEM2MEM_CHANNEL == USE_CHANNEL5)
     #define DMA_TCIF                DMA_ISR_TCIF5
     #define DMA_ERRIF               DMA_ISR_TEIF5
-    #define DMA_FLAG                DMA_IFCR_CGIF5
+    #define DMA_FLAG                (DMA_IFCR_CTCIF5 | DMA_IFCR_CHTIF5 | DMA_IFCR_CTEIF5 | DMA_IFCR_CGIF5)
   #elif (DMA_MEM2MEM_CHANNEL == USE_CHANNEL6)
     #define DMA_TCIF                DMA_ISR_TCIF6
     #define DMA_ERRIF               DMA_ISR_TEIF6
-    #define DMA_FLAG                DMA_IFCR_CGIF6
+    #define DMA_FLAG                (DMA_IFCR_CTCIF6 | DMA_IFCR_CHTIF6 | DMA_IFCR_CTEIF6 | DMA_IFCR_CGIF6)
   #elif (DMA_MEM2MEM_CHANNEL == USE_CHANNEL7)
     #define DMA_TCIF                DMA_ISR_TCIF7
     #define DMA_ERRIF               DMA_ISR_TEIF7
-    #define DMA_FLAG                DMA_IFCR_CGIF7
+    #define DMA_FLAG                (DMA_IFCR_CTCIF7 | DMA_IFCR_CHTIF7 | DMA_IFCR_CTEIF7 | DMA_IFCR_CGIF7)
   #else
     #error Invalid DMA memory-to-memory channel
   #endif
 
-  #define DMA_M2M_INCREMENT_SOURCE       DMA_CCR_PINC
-  #define DMA_M2M_INCREMENT_DESTINATION  DMA_CCR_MINC
-  #define DMA_M2M_INCREMENT_BOTH         (DMA_CCR_PINC | DMA_CCR_MINC)
-  #define DMA_M2M_INCREMENT_NONE         0
+  #define DMA_M2M_INCREMENT_SOURCE        DMA_CCR_PINC
+  #define DMA_M2M_INCREMENT_DESTINATION   DMA_CCR_MINC
+  #define DMA_M2M_INCREMENT_BOTH          (DMA_CCR_PINC | DMA_CCR_MINC)
+  #define DMA_M2M_INCREMENT_NONE          0
   #define DMA_M2M_TRANSFERT_8_BITS        0
   #define DMA_M2M_TRANSFERT_16_BITS       (DMA_CCR_MSIZE_0 | DMA_CCR_PSIZE_0)
   #define DMA_M2M_TRANSFERT_32_BITS       (DMA_CCR_MSIZE_1 | DMA_CCR_PSIZE_1)

@@ -162,7 +162,7 @@
 
 #include "clock_cfg.h"
 
-#if (CFG_I2S_SOURCE_MUX == CFG_I2S_PLLI2S_R) && (CFG_ENABLE_PLLI2S == 0)
+#if defined(CFG_I2S_SOURCE_MUX) && (CFG_I2S_SOURCE_MUX == CFG_I2S_PLLI2S_R) && (CFG_ENABLE_PLLI2S == 0)
   #error "PLLI2S must be enabled when selected as the I2S clock source"
 #endif
 
@@ -235,6 +235,7 @@
 
 // --------------------------------------------------------------------------------------------------------------------------------
 // PLLI2S
+ #if (CFG_ENABLE_PLLI2S == 1)
   #if (CFG_PLLI2S_N_MULTIPLIER < 50) || (CFG_PLLI2S_N_MULTIPLIER > 432)
     #pragma message "XSTR(CFG_PLLSAI_N_MULTIPLIER)"
     #error I2S PLLN is out of range
@@ -272,6 +273,7 @@
   #define PLLI2SQ_CLOCK_FREQUENCY                   (PLLI2SN_CLOCK_FREQUENCY / CFG_PLLI2S_Q_DIVIDER)
  #endif
   #define PLLI2SR_CLOCK_FREQUENCY                   (PLLI2SN_CLOCK_FREQUENCY / CFG_PLLI2S_R_DIVIDER)
+ #endif
 
 // --------------------------------------------------------------------------------------------------------------------------------
 // PLLSAI

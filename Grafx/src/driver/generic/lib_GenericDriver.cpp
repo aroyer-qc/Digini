@@ -89,6 +89,56 @@ const int32_t GrafxGenDriver::m_PixelFormatTable[PIXEL_FORMAT_COUNT] =
 
 #undef GRAFX_PIXEL_FORMAT_VALUE
 
+#if !defined(DMA2D)
+
+extern "C" void DebugTrap(int32_t Reason);
+
+void GrafxGenDriver::Initialize(const void*)
+{
+}
+
+void GrafxGenDriver::LayerConfig(DisplayLayer*)
+{
+}
+
+// Non-DMA2D drivers override these primitives; unsupported drawing must not be silently ignored.
+void GrafxGenDriver::ClearLayer(Layer_e)
+{
+    DebugTrap(SYS_NOT_SUPPORTED);
+}
+
+void GrafxGenDriver::BlockCopy(void*, Box_t*, Cartesian_t*, PixelFormat_e, BlendMode_e)
+{
+    DebugTrap(SYS_NOT_SUPPORTED);
+}
+
+void GrafxGenDriver::CopyLinear(void*, Box_t*, PixelFormat_e, BlendMode_e)
+{
+    DebugTrap(SYS_NOT_SUPPORTED);
+}
+
+void GrafxGenDriver::DrawRectangle(Box_t*)
+{
+    DebugTrap(SYS_NOT_SUPPORTED);
+}
+
+void GrafxGenDriver::DrawPixel(uint16_t, uint16_t)
+{
+    DebugTrap(SYS_NOT_SUPPORTED);
+}
+
+void GrafxGenDriver::DrawLine(uint16_t, uint16_t, uint16_t, uint16_t, DrawMode_e)
+{
+    DebugTrap(SYS_NOT_SUPPORTED);
+}
+
+void GrafxGenDriver::_PrintFont(FontDescriptor_t*, uint32_t, uint32_t, Cartesian_t*, uint32_t)
+{
+    DebugTrap(SYS_NOT_SUPPORTED);
+}
+
+#endif
+
 //-------------------------------------------------------------------------------------------------
 //
 //  Name:           BlockCopy

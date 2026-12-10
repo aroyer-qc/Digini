@@ -30,6 +30,10 @@
 
 #if (USE_I2S_DRIVER == DEF_ENABLED)
 
+#if defined(CFG_I2S_SOURCE_MUX) && (CFG_I2S_SOURCE_MUX == CFG_I2S_PLLI2S_R) && (CFG_ENABLE_PLLI2S == 0)
+  #error "PLLI2S must be enabled when selected as the I2S clock source"
+#endif
+
 //-------------------------------------------------------------------------------------------------
 // Define(s)
 //-------------------------------------------------------------------------------------------------

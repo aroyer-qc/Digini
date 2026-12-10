@@ -4,7 +4,7 @@
 //
 //-------------------------------------------------------------------------------------------------
 //
-// Copyright(c) 2020 Alain Royer.
+// Copyright(c) 2026 Alain Royer.
 // Email: aroyer.qc@gmail.com
 //
 // Permission is hereby granted, free of charge, to any person obtaining a copy of this software
@@ -24,21 +24,15 @@
 //
 //-------------------------------------------------------------------------------------------------
 
-//#pragma once
+#pragma once
 
 //-------------------------------------------------------------------------------------------------
 
-#if (USE_USB_DRIVER == DEF_ENABLED)
+#if (USE_USB_DRIVER == DEF_ENABLED) && (USE_USB_HOST_DRIVER == DEF_ENABLED)
 
 //-------------------------------------------------------------------------------------------------
 
-#if defined STM32F4xx
- #include "./Peripheral/inc/port/STM32F4xx/lib_class_STM32F4_usbh.h"
-#elif defined STM32F7xx
- #include "./Peripheral/inc/port/STM32F7xx/lib_class_STM32F7_usbh.h"
-#elif defined STM32H7xx
- #include "./Peripheral/inc/port/STM32F7xx/lib_class_STM32H7_usbh.h"
-#endif
+#include "lib_class_usb.h"
 
 //-------------------------------------------------------------------------------------------------
 

@@ -28,9 +28,7 @@
 // Include file(s)
 //-------------------------------------------------------------------------------------------------
 
-#define USB_DRIVER_GLOBAL
 #include "lib_digini.h"
-#undef USB_DRIVER_GLOBAL
 
 #if (USE_USB_DRIVER == DEF_ENABLED) && (USE_USB_DEVICE_DRIVER == DEF_ENABLED) && defined(STM32L4xx)
 
@@ -144,7 +142,7 @@ void STM32L4_USB_PMA_Backend::Start(void)
 {
     NVIC_ClearPendingIRQ(USB_IRQn);
     CheckResult(m_Controller.Start());
-    ISR_Init(USB_IRQn, 5);
+    ISR_Init(USB_IRQn, USB_DEVICE_IRQ_PRIO);
 }
 
 //-------------------------------------------------------------------------------------------------

@@ -4,7 +4,7 @@
 //
 //-------------------------------------------------------------------------------------------------
 //
-// Copyright(c) 2020 Alain Royer.
+// Copyright(c) 2026 Alain Royer.
 // Email: aroyer.qc@gmail.com
 //
 // Permission is hereby granted, free of charge, to any person obtaining a copy of this software
@@ -24,49 +24,17 @@
 //
 //-------------------------------------------------------------------------------------------------
 
-//#pragma once
+#pragma once
 
 //-------------------------------------------------------------------------------------------------
 
-#if (USE_USB_DRIVER == DEF_ENABLED)
+#if (USE_USB_DRIVER == DEF_ENABLED) && (USE_USB_DEVICE_DRIVER == DEF_ENABLED)
 
 //-------------------------------------------------------------------------------------------------
 // Include file(s)
 //-------------------------------------------------------------------------------------------------
 
-#if defined STM32F4xx
- #include "./Peripheral/inc/port/STM32F4xx/lib_class_STM32F4_usbd.h"
-#elif defined STM32F7xx
- #include "./Peripheral/inc/port/STM32F7xx/lib_class_STM32F7_usbd.h"
-#elif defined STM32H7xx
- #include "./Peripheral/inc/port/STM32H7xx/lib_class_STM32H7_usbd.h"
-#endif
-
-#include "usb.h"
-#include "lib_class_usbd_def.h"
-
-//-------------------------------------------------------------------------------------------------
-// Define(s)
-//-------------------------------------------------------------------------------------------------
-
-//// todo
-
-//-------------------------------------------------------------------------------------------------
-// Class
-//-------------------------------------------------------------------------------------------------
-
-class DeviceUSB_Interface
-{
-    public:
-
-        virtual void              Initialize     (class USB_Application* pUSB)                                  = 0;
-        virtual SystemState_e   RegisterClass  (USBD_ClassTypeDef *pclass)                                    = 0;
-        virtual void            Start          (void)                                                         = 0;
-
-        virtual void              GetStatus      (void)                                                         = 0;
-        virtual void              ReadData       (void)                                                         = 0;
-        virtual void              WriteData       (void)                                                         = 0;
-};
+#include "lib_class_usb.h"
 
 //-------------------------------------------------------------------------------------------------
 

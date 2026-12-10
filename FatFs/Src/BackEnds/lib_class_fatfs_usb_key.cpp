@@ -28,14 +28,12 @@
 // Include file(s)
 //-------------------------------------------------------------------------------------------------
 
-#include "./lib_digini.h"
-#include "usbh_def.h"
-#include "usbh_msc.h"
-#include "task_usb_host.h"              // until USB is integrated into Digini!!
-
-//-------------------------------------------------------------------------------------------------
+#include "lib_digini.h"
 
 #if (DIGINI_FATFS_USE_USB_KEY == DEF_ENABLED) && (DIGINI_USE_FATFS == DEF_ENABLED)
+
+#include "usbh_def.h"
+#include "usbh_msc.h"
 
 //-------------------------------------------------------------------------------------------------
 //
@@ -75,8 +73,7 @@
 DSTATUS FatFS_USB_Key::Initialize(void* pParameter)
 {
     VAR_UNUSED(pParameter);
-	m_Status = STA_OK;
-    return STA_OK;
+    return Status();
 }
 
 //-------------------------------------------------------------------------------------------------
@@ -91,14 +88,12 @@ DSTATUS FatFS_USB_Key::Initialize(void* pParameter)
 //-------------------------------------------------------------------------------------------------
 DSTATUS FatFS_USB_Key::Status(void)
 {
-    TaskUSB_Host* pUSB = TaskUSB_Host::GetInstance();
-
-    if((pUSB == nullptr) || (pUSB->Get_MSC_IsConnected() == false))
+    if(USB.GetStatus() != USB_MSC_DEV_CONNECTED)
 	{
-        return STA_NOINIT;
+        return SYS_STA_NOINIT;
 	}
 
-    return STA_OK;
+    return SYS_STA_OK;
 }
 
 //-------------------------------------------------------------------------------------------------
@@ -115,14 +110,12 @@ DSTATUS FatFS_USB_Key::Status(void)
 //-------------------------------------------------------------------------------------------------
 DRESULT FatFS_USB_Key::Read(uint8_t* pBuffer, uint32_t Sector, uint16_t NumberOfSectors)
 {
-    TaskUSB_Host* pUSB = TaskUSB_Host::GetInstance();
-
-	if(Status() != STA_OK)
+	if(Status() != SYS_STA_OK)
 	{
         return RES_NOTRDY;
 	}
 
-    USBH_HandleTypeDef* pHost = pUSB->GetUSBH_Handle();
+    USBH_HandleTypeDef* pHost = USB.GetUSBH_Handle();
 
     if(USBH_MSC_Read(pHost, 0, Sector, pBuffer, NumberOfSectors) == USBH_OK)
 	{
@@ -146,21 +139,25 @@ DRESULT FatFS_USB_Key::Read(uint8_t* pBuffer, uint32_t Sector, uint16_t NumberOf
 //-------------------------------------------------------------------------------------------------
 DRESULT FatFS_USB_Key::Write(const uint8_t* pBuffer, uint32_t Sector, uint16_t NumberOfSectors)
 {
-    TaskUSB_Host* pUSB = TaskUSB_Host::GetInstance();
-
-	if(Status() != STA_OK)
+#if (FATFS_USB_KEY_USE_WRITE == DEF_ENABLED)
+	if(Status() != SYS_STA_OK)
 	{
         return RES_NOTRDY;
 	}
 
-    USBH_HandleTypeDef* pHost = pUSB->GetUSBH_Handle();
+    USBH_HandleTypeDef* pHost = USB.GetUSBH_Handle();
 
     if(USBH_MSC_Write(pHost, 0, Sector,  (uint8_t*)pBuffer, NumberOfSectors) == USBH_OK)
 	{
         return RES_OK;
 	}
-
     return RES_ERROR;
+#else
+    VAR_UNUSED(pBuffer);
+    VAR_UNUSED(Sector);
+    VAR_UNUSED(NumberOfSectors);
+    return RES_WRPRT;
+#endif
 }
 
 //-------------------------------------------------------------------------------------------------
@@ -176,14 +173,17 @@ DRESULT FatFS_USB_Key::Write(const uint8_t* pBuffer, uint32_t Sector, uint16_t N
 //-------------------------------------------------------------------------------------------------
 DRESULT FatFS_USB_Key::IO_Ctrl(uint8_t Control, void *pBuffer)
 {
-    TaskUSB_Host* pUSB = TaskUSB_Host::GetInstance();
-
-	if(Status() != STA_OK)
+	if(Status() != SYS_STA_OK)
 	{
         return RES_NOTRDY;
 	}
 
-    MSC_LUNTypeDef* pLUN = pUSB->GetLUN_Info();
+    MSC_LUNTypeDef LUN{};
+    if(((Control == GET_SECTOR_COUNT) || (Control == GET_SECTOR_SIZE)) &&
+       (USBH_MSC_GetLUNInfo(USB.GetUSBH_Handle(), 0, &LUN) != USBH_OK))
+    {
+        return RES_ERROR;
+    }
 
     switch(Control)
     {
@@ -194,13 +194,13 @@ DRESULT FatFS_USB_Key::IO_Ctrl(uint8_t Control, void *pBuffer)
 
         case GET_SECTOR_COUNT:
 		{
-            *(DWORD*)pBuffer = pLUN->capacity.block_nbr;
+            *(DWORD*)pBuffer = LUN.capacity.block_nbr;
 			return RES_OK;
 		}
 
         case GET_SECTOR_SIZE:
 		{
-            *(WORD*)pBuffer = pLUN->capacity.block_size;
+            *(uint16_t*)pBuffer = LUN.capacity.block_size;
 			return RES_OK;
 		}
 

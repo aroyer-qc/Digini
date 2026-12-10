@@ -52,14 +52,8 @@ class FatFS_USB_Key : public DiskIO_DeviceInterface
         DSTATUS         		Initialize          (void* pParameter);
         DSTATUS         		Status              (void);
         DRESULT         		Read                (uint8_t* pBuffer, uint32_t Sector, uint16_t NumberOfSectors);
-      #if (FATFS_USB_KEY_USE_WRITE == DEF_ENABLED)
         DRESULT         		Write               (const uint8_t* pBuffer, uint32_t Sector, uint16_t NumberOfSectors);
-      #endif
         DRESULT         		IO_Ctrl             (uint8_t Control, void* pBuffer);
-
-    private:
-
-        DSTATUS         		m_Status            = STA_NODISK;
 };
 
 //-------------------------------------------------------------------------------------------------

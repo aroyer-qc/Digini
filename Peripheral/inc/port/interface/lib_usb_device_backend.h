@@ -1,28 +1,6 @@
 #pragma once
 
-#include "../../../../Digini/inc/lib_typedef.h"
-
-enum USB_DeviceDirection_e
-{
-    USB_DEVICE_DIRECTION_OUT,
-    USB_DEVICE_DIRECTION_IN
-};
-
-enum USB_DeviceEndpointType_e
-{
-    USB_DEVICE_ENDPOINT_CONTROL,
-    USB_DEVICE_ENDPOINT_ISOCHRONOUS,
-    USB_DEVICE_ENDPOINT_BULK,
-    USB_DEVICE_ENDPOINT_INTERRUPT
-};
-
-enum USB_DeviceEndpointState_e
-{
-    USB_DEVICE_ENDPOINT_DISABLED,
-    USB_DEVICE_ENDPOINT_STALL,
-    USB_DEVICE_ENDPOINT_NAK,
-    USB_DEVICE_ENDPOINT_READY
-};
+#include "../lib_class_usb_def.h"
 
 class USB_DeviceEventSink
 {
@@ -46,6 +24,7 @@ class USB_DeviceBackend
 {
     public:
 
+        virtual USB_DeviceCapabilities_t GetCapabilities(void) const = 0;
         virtual void ReadUniqueId(uint32_t* pWords) const = 0;
         virtual bool Initialize(void) = 0;
         virtual void Start(void) = 0;

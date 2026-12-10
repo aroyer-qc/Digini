@@ -4,9 +4,14 @@
 //
 //-------------------------------------------------------------------------------------------------
 
-#include "../../../../lib_digini.h"
+#include "lib_digini.h"
 
 #if (USE_USB_DRIVER == DEF_ENABLED) && (USE_USB_DEVICE_DRIVER == DEF_ENABLED)
+
+USB_DeviceBackendDriver USB_Backend;
+#if (USE_USB_CDC_DRIVER == DEF_ENABLED)
+USB_CDC_ACM_Driver myUSB_CDC(USB_Backend);
+#endif
 
 static USB_DeviceDriver* s_pActiveUSBDevice = nullptr;
 

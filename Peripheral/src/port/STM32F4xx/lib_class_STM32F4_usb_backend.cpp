@@ -4,36 +4,9 @@
 //
 //-------------------------------------------------------------------------------------------------
 
-#define USB_DRIVER_GLOBAL
 #include "./lib_digini.h"
-#undef USB_DRIVER_GLOBAL
 
 #if (USE_USB_DRIVER == DEF_ENABLED) && (USE_USB_DEVICE_DRIVER == DEF_ENABLED) && defined(STM32F4xx)
-
-#if (USE_USB_OTG_HS_CODE == DEF_ENABLED)
-#error The F4 device backend supports the OTG FS controller with its internal PHY only
-#endif
-
-#if (USE_USB_OTG_FS_CODE != DEF_ENABLED)
-#error Enable the OTG FS controller for the F4 device backend
-#endif
-
-#if (DIGINI_USE_USB_LPM == DEF_ENABLED) || (DIGINI_USE_USB_BCD == DEF_ENABLED) || \
-    (DIGINI_USE_USB_DOUBLE_BUFFER == DEF_ENABLED)
-#error The F4 device backend does not implement LPM, BCD, or PMA double buffering
-#endif
-
-#if (DIGINI_USE_USB_ISOCHRONOUS == DEF_ENABLED)
-#error The F4 device backend does not implement isochronous endpoints
-#endif
-
-#ifndef USB_DEVICE_IRQ_PRIO
-#define USB_DEVICE_IRQ_PRIO 5
-#endif
-
-#ifndef USB_DEVICE_VBUS_SENSING
-#define USB_DEVICE_VBUS_SENSING DEF_ENABLED
-#endif
 
 extern "C" void DebugTrap(int32_t Reason);
 
@@ -209,7 +182,7 @@ bool STM32F4_USB_OTG_FS_Backend::Initialize(void)
 #endif
     USB_OTG_FS->GRXFSIZ = 128U;
     USB_OTG_FS->DIEPTXF0_HNPTXFSIZ = (48U << 16) | 128U;
-    for(uint8_t Endpoint = 1; Endpoint < USB_F4_ENDPOINT_COUNT; ++Endpoint)
+    for(uint8_t Endpoint = 1; Endpoint < USB_ENDPOINT_COUNT; ++Endpoint)
     {
         USB_OTG_FS->DIEPTXF[Endpoint - 1U] = (48U << 16) | (128U + 48U * Endpoint);
     }
@@ -260,7 +233,7 @@ void STM32F4_USB_OTG_FS_Backend::Start(void)
 //-------------------------------------------------------------------------------------------------
 void STM32F4_USB_OTG_FS_Backend::DisableEndpoint(uint8_t Endpoint, USB_DeviceDirection_e Direction)
 {
-    CheckResult(Endpoint < USB_F4_ENDPOINT_COUNT);
+    CheckResult(Endpoint < USB_ENDPOINT_COUNT);
     if(Direction == USB_DEVICE_DIRECTION_IN)
     {
         USB_OTG_INEndpointTypeDef* pEndpoint = InEndpoint(Endpoint);
@@ -301,7 +274,7 @@ void STM32F4_USB_OTG_FS_Backend::ResetEndpoints(void)
     Device()->DAINTMSK = 0;
     Device()->DCTL &= ~USB_OTG_DCTL_RWUSIG;
     SetAddress(0);
-    for(uint8_t Endpoint = 0; Endpoint < USB_F4_ENDPOINT_COUNT; ++Endpoint)
+    for(uint8_t Endpoint = 0; Endpoint < USB_ENDPOINT_COUNT; ++Endpoint)
     {
         InEndpoint(Endpoint)->DIEPCTL = USB_OTG_DIEPCTL_SNAK;
         OutEndpoint(Endpoint)->DOEPCTL = USB_OTG_DOEPCTL_SNAK;
@@ -332,7 +305,7 @@ void STM32F4_USB_OTG_FS_Backend::ResetEndpoints(void)
 //-------------------------------------------------------------------------------------------------
 void STM32F4_USB_OTG_FS_Backend::ResetNonControlEndpoints(void)
 {
-    for(uint8_t Endpoint = 1; Endpoint < USB_F4_ENDPOINT_COUNT; ++Endpoint)
+    for(uint8_t Endpoint = 1; Endpoint < USB_ENDPOINT_COUNT; ++Endpoint)
     {
         CloseEndpoint(Endpoint, USB_DEVICE_DIRECTION_IN);
         CloseEndpoint(Endpoint, USB_DEVICE_DIRECTION_OUT);
@@ -350,7 +323,7 @@ void STM32F4_USB_OTG_FS_Backend::ResetNonControlEndpoints(void)
 void STM32F4_USB_OTG_FS_Backend::ConfigureEndpoint(uint8_t Endpoint, USB_DeviceDirection_e Direction,
     USB_DeviceEndpointType_e Type, uint16_t MaxPacketSize)
 {
-    CheckResult((Endpoint < USB_F4_ENDPOINT_COUNT) && (MaxPacketSize != 0U) &&
+    CheckResult((Endpoint < USB_ENDPOINT_COUNT) && (MaxPacketSize != 0U) &&
         (MaxPacketSize <= USB_CONTROL_PACKET_SIZE) && (Type != USB_DEVICE_ENDPOINT_ISOCHRONOUS) &&
         ((Endpoint != 0U) || ((Type == USB_DEVICE_ENDPOINT_CONTROL) &&
          (MaxPacketSize == USB_CONTROL_PACKET_SIZE))));
@@ -412,7 +385,7 @@ void STM32F4_USB_OTG_FS_Backend::CloseEndpoint(uint8_t Endpoint, USB_DeviceDirec
 //-------------------------------------------------------------------------------------------------
 void STM32F4_USB_OTG_FS_Backend::FlushEndpoint(uint8_t Endpoint, USB_DeviceDirection_e Direction)
 {
-    CheckResult(Endpoint < USB_F4_ENDPOINT_COUNT);
+    CheckResult(Endpoint < USB_ENDPOINT_COUNT);
     if(Direction == USB_DEVICE_DIRECTION_IN)
     {
         USB_OTG_FS->GRSTCTL = USB_OTG_GRSTCTL_TXFFLSH |
@@ -463,7 +436,7 @@ bool STM32F4_USB_OTG_FS_Backend::IsAddressed(void) const
 void STM32F4_USB_OTG_FS_Backend::SetEndpointState(uint8_t Endpoint, USB_DeviceDirection_e Direction,
     USB_DeviceEndpointState_e State)
 {
-    CheckResult(Endpoint < USB_F4_ENDPOINT_COUNT);
+    CheckResult(Endpoint < USB_ENDPOINT_COUNT);
     if(State == USB_DEVICE_ENDPOINT_DISABLED)
     {
         CloseEndpoint(Endpoint, Direction);
@@ -500,7 +473,7 @@ void STM32F4_USB_OTG_FS_Backend::SetEndpointState(uint8_t Endpoint, USB_DeviceDi
 //-------------------------------------------------------------------------------------------------
 void STM32F4_USB_OTG_FS_Backend::ClearEndpointHalt(uint8_t Endpoint, USB_DeviceDirection_e Direction)
 {
-    CheckResult(Endpoint < USB_F4_ENDPOINT_COUNT);
+    CheckResult(Endpoint < USB_ENDPOINT_COUNT);
     volatile uint32_t& Control = (Direction == USB_DEVICE_DIRECTION_IN)
         ? InEndpoint(Endpoint)->DIEPCTL : OutEndpoint(Endpoint)->DOEPCTL;
     Control = (Control & ~USB_OTG_DIEPCTL_STALL) | USB_OTG_DIEPCTL_SNAK |
@@ -517,7 +490,7 @@ void STM32F4_USB_OTG_FS_Backend::ClearEndpointHalt(uint8_t Endpoint, USB_DeviceD
 //-------------------------------------------------------------------------------------------------
 bool STM32F4_USB_OTG_FS_Backend::IsEndpointStalled(uint8_t Endpoint, USB_DeviceDirection_e Direction) const
 {
-    CheckResult(Endpoint < USB_F4_ENDPOINT_COUNT);
+    CheckResult(Endpoint < USB_ENDPOINT_COUNT);
     uint32_t Control = (Direction == USB_DEVICE_DIRECTION_IN)
         ? InEndpoint(Endpoint)->DIEPCTL : OutEndpoint(Endpoint)->DOEPCTL;
     return (Control & USB_OTG_DIEPCTL_STALL) != 0U;
@@ -533,7 +506,7 @@ bool STM32F4_USB_OTG_FS_Backend::IsEndpointStalled(uint8_t Endpoint, USB_DeviceD
 //-------------------------------------------------------------------------------------------------
 bool STM32F4_USB_OTG_FS_Backend::IsEndpointTxReady(uint8_t Endpoint) const
 {
-    CheckResult(Endpoint < USB_F4_ENDPOINT_COUNT);
+    CheckResult(Endpoint < USB_ENDPOINT_COUNT);
     return !m_TransmitBusy[Endpoint] && (m_MaxPacketSize[USB_DEVICE_DIRECTION_IN][Endpoint] != 0U) &&
         !IsEndpointTxStalled(Endpoint);
 }
@@ -561,7 +534,7 @@ bool STM32F4_USB_OTG_FS_Backend::IsEndpointTxStalled(uint8_t Endpoint) const
 //-------------------------------------------------------------------------------------------------
 bool STM32F4_USB_OTG_FS_Backend::IsEndpointRxBlocked(uint8_t Endpoint) const
 {
-    CheckResult(Endpoint < USB_F4_ENDPOINT_COUNT);
+    CheckResult(Endpoint < USB_ENDPOINT_COUNT);
     return !m_ReceiveArmed[Endpoint] && (m_MaxPacketSize[USB_DEVICE_DIRECTION_OUT][Endpoint] != 0U) &&
         !IsEndpointStalled(Endpoint, USB_DEVICE_DIRECTION_OUT);
 }
@@ -592,7 +565,7 @@ void STM32F4_USB_OTG_FS_Backend::ArmSetup(void)
 //-------------------------------------------------------------------------------------------------
 void STM32F4_USB_OTG_FS_Backend::EnableEndpointRx(uint8_t Endpoint, uint16_t Capacity)
 {
-    CheckResult((Endpoint < USB_F4_ENDPOINT_COUNT) && (Capacity <= USB_CONTROL_PACKET_SIZE) &&
+    CheckResult((Endpoint < USB_ENDPOINT_COUNT) && (Capacity <= USB_CONTROL_PACKET_SIZE) &&
         (m_MaxPacketSize[USB_DEVICE_DIRECTION_OUT][Endpoint] != 0U));
     m_ReceiveLength[Endpoint] = 0;
     uint32_t Size = (1U << USB_OTG_DOEPTSIZ_PKTCNT_Pos) |
@@ -616,7 +589,7 @@ void STM32F4_USB_OTG_FS_Backend::EnableEndpointRx(uint8_t Endpoint, uint16_t Cap
 //-------------------------------------------------------------------------------------------------
 uint16_t STM32F4_USB_OTG_FS_Backend::GetEndpointRxLength(uint8_t Endpoint) const
 {
-    CheckResult(Endpoint < USB_F4_ENDPOINT_COUNT);
+    CheckResult(Endpoint < USB_ENDPOINT_COUNT);
     return m_ReceiveLength[Endpoint];
 }
 
@@ -630,7 +603,7 @@ uint16_t STM32F4_USB_OTG_FS_Backend::GetEndpointRxLength(uint8_t Endpoint) const
 //-------------------------------------------------------------------------------------------------
 void STM32F4_USB_OTG_FS_Backend::ReadEndpointRx(uint8_t Endpoint, uint8_t* pData, uint16_t Length)
 {
-    CheckResult((Endpoint < USB_F4_ENDPOINT_COUNT) && (Length <= m_ReceiveLength[Endpoint]) &&
+    CheckResult((Endpoint < USB_ENDPOINT_COUNT) && (Length <= m_ReceiveLength[Endpoint]) &&
         ((Length == 0U) || (pData != nullptr)));
     if(Length != 0U)
     {
@@ -648,7 +621,7 @@ void STM32F4_USB_OTG_FS_Backend::ReadEndpointRx(uint8_t Endpoint, uint8_t* pData
 //-------------------------------------------------------------------------------------------------
 void STM32F4_USB_OTG_FS_Backend::Transmit(uint8_t Endpoint, const uint8_t* pData, uint16_t Length)
 {
-    CheckResult((Endpoint < USB_F4_ENDPOINT_COUNT) && IsEndpointTxReady(Endpoint) &&
+    CheckResult((Endpoint < USB_ENDPOINT_COUNT) && IsEndpointTxReady(Endpoint) &&
         (Length <= m_MaxPacketSize[USB_DEVICE_DIRECTION_IN][Endpoint]) &&
         ((Length == 0U) || (pData != nullptr)));
     CheckResult((InEndpoint(Endpoint)->DTXFSTS & 0xFFFFU) >= ((Length + 3U) / 4U));
@@ -681,7 +654,7 @@ void STM32F4_USB_OTG_FS_Backend::ReceivePacket(void)
     uint8_t PacketStatus = static_cast<uint8_t>((Status & USB_OTG_GRXSTSP_PKTSTS) >> USB_OTG_GRXSTSP_PKTSTS_Pos);
     bool Setup = (PacketStatus == 6U);
     bool Data = (PacketStatus == 2U);
-    bool Valid = (Endpoint < USB_F4_ENDPOINT_COUNT) &&
+    bool Valid = (Endpoint < USB_ENDPOINT_COUNT) &&
         ((Setup && (Endpoint == 0U) && (Length == sizeof(m_Setup))) ||
          (Data && (Length <= USB_CONTROL_PACKET_SIZE)));
     for(size_t Offset = 0; Offset < Length; Offset += 4U)
@@ -712,7 +685,7 @@ void STM32F4_USB_OTG_FS_Backend::ReceivePacket(void)
 void STM32F4_USB_OTG_FS_Backend::HandleOutInterrupt(USB_DeviceEventSink& EventSink)
 {
     uint32_t Pending = (Device()->DAINT & Device()->DAINTMSK) >> 16;
-    for(uint8_t Endpoint = 0; Endpoint < USB_F4_ENDPOINT_COUNT; ++Endpoint)
+    for(uint8_t Endpoint = 0; Endpoint < USB_ENDPOINT_COUNT; ++Endpoint)
     {
         if((Pending & (1U << Endpoint)) == 0U)
         {
@@ -763,7 +736,7 @@ void STM32F4_USB_OTG_FS_Backend::HandleOutInterrupt(USB_DeviceEventSink& EventSi
 void STM32F4_USB_OTG_FS_Backend::HandleInInterrupt(USB_DeviceEventSink& EventSink)
 {
     uint32_t Pending = Device()->DAINT & Device()->DAINTMSK;
-    for(uint8_t Endpoint = 0; Endpoint < USB_F4_ENDPOINT_COUNT; ++Endpoint)
+    for(uint8_t Endpoint = 0; Endpoint < USB_ENDPOINT_COUNT; ++Endpoint)
     {
         if((Pending & (1U << Endpoint)) != 0U)
         {

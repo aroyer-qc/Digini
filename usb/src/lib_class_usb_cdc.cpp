@@ -28,7 +28,7 @@
 // Include file(s)
 //-------------------------------------------------------------------------------------------------
 
-#include "../../lib_digini.h"
+#include "lib_digini.h"
 
 #if (USE_USB_DRIVER == DEF_ENABLED) && (USE_USB_DEVICE_DRIVER == DEF_ENABLED) && (USE_USB_CDC_DRIVER == DEF_ENABLED)
 

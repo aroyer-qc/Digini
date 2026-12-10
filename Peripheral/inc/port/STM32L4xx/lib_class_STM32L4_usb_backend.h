@@ -34,7 +34,6 @@
 
 #include "./lib_class_STM32L4_usb.h"
 #include "../interface/lib_class_usb_device.h"
-#include "../../../../usb/inc/lib_class_usb_cdc.h"
 
 //-------------------------------------------------------------------------------------------------
 // class definition(s)
@@ -45,6 +44,10 @@ class STM32L4_USB_PMA_Backend : public USB_DeviceBackend, public CallbackInterfa
     public:
 
                         STM32L4_USB_PMA_Backend      (void);
+        USB_DeviceCapabilities_t GetCapabilities    (void) const override
+        {
+            return {USB_ENDPOINT_COUNT, DIGINI_USE_USB_ISOCHRONOUS == DEF_ENABLED};
+        }
         void            ReadUniqueId                (uint32_t* pWords) const override;
         bool            Initialize                  (void) override;
         void            Start                       (void) override;
@@ -83,19 +86,5 @@ class STM32L4_USB_PMA_Backend : public USB_DeviceBackend, public CallbackInterfa
         uint8_t                 m_ReceiveBuffer[USB_ENDPOINT_COUNT][USB_CONTROL_PACKET_SIZE];
         uint8_t                 m_TransmitBuffer[USB_ENDPOINT_COUNT][USB_CONTROL_PACKET_SIZE];
 };
-
-//-------------------------------------------------------------------------------------------------
-// Global variable(s) and constant(s)
-//-------------------------------------------------------------------------------------------------
-
-#if (USE_USB_CDC_DRIVER == DEF_ENABLED)
-  #ifdef USB_DRIVER_GLOBAL
-    STM32L4_USB_PMA_Backend USB_DeviceBackendL4;
-    USB_CDC_ACM_Driver myUSB_CDC(USB_DeviceBackendL4);
-  #else
-    extern STM32L4_USB_PMA_Backend USB_DeviceBackendL4;
-    extern USB_CDC_ACM_Driver myUSB_CDC;
-  #endif
-#endif
 
 #endif // (USE_USB_DRIVER == DEF_ENABLED) && defined(STM32L4xx)

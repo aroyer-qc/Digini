@@ -311,21 +311,3 @@ extern "C" void USART1_IRQHandler()
 }
 
 #endif
-
-//-------------------------------------------------------------------------------------------------
-//
-//  Handler:        USBH_OTG_ISR_IRQHandler
-//
-//  Description:    Handle interrupt for USART module
-//
-//  Note(s):        Wrapper C++ for handler
-//
-//-------------------------------------------------------------------------------------------------
-#if (USE_USB_DRIVER == DEF_ENABLED)
-
-extern "C" void OTG_HS_IRQHandler()
-{
-    USB.IRQHandler();
-}
-
-#endif

@@ -5,6 +5,10 @@
 #include "stm32f4xx.h"
 #elif defined(STM32L4xx)
 #include "stm32l4xx.h"
+#elif defined(STM32F7xx)
+#include "stm32f7xx.h"
+#elif defined(STM32H7xx)
+#include "stm32h7xx.h"
 #else
 #error Select an implemented Digini USB device controller
 #endif
@@ -39,6 +43,8 @@ void USBD_static_free(void *pMemory);
 #define USBD_UsrLog(...)                do { } while (0)
 #define USBD_ErrLog(...)                do { } while (0)
 #define USBD_DbgLog(...)                do { } while (0)
+#ifndef UNUSED
 #define UNUSED(Value)                   ((void)(Value))
+#endif
 
 #endif

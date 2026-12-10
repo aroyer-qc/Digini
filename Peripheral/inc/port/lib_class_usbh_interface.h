@@ -4,7 +4,7 @@
 //
 //-------------------------------------------------------------------------------------------------
 //
-// Copyright(c) 2020 Alain Royer.
+// Copyright(c) 2026 Alain Royer.
 // Email: aroyer.qc@gmail.com
 //
 // Permission is hereby granted, free of charge, to any person obtaining a copy of this software
@@ -31,8 +31,7 @@
 // Include file(s)
 //-------------------------------------------------------------------------------------------------
 
-#include "lib_class_usbh.h"
-//#include "usb.h"
+#include "lib_class_usb_def.h"
 
 //-------------------------------------------------------------------------------------------------
 // Define(s)
@@ -42,30 +41,16 @@
 // Class
 //-------------------------------------------------------------------------------------------------
 
-class USB_HostClassInterface
-{
-    public:
-
-        virtual SystemState_e   InterfaceInitialize         (/*USBH_Handle_t* pHost*/)                  = 0;
-        virtual SystemState_e   InterfaceDeInitialize       (void)                                  = 0;
-        virtual SystemState_e   ClassRequest                (void)                                  = 0;
-        virtual SystemState_e   Process                     (void)                                  = 0;
-        virtual SystemState_e   SOFProcess                  (void)                                  = 0;
-        virtual uint8_t         GetClassCode                (void)                                  = 0;
-    //  virtual void*           GetDataPointer              (void)                                  = 0;
-};
-
 class USB_HostInterface
 {
     public:
 
-        virtual void            Initialize                  (/*class USB_Application* pUSB*/)           = 0;
-        virtual SystemState_e   RegisterClass               (/*class USB_HostClassInterface* pClass*/)  = 0;
-        virtual void            Start                       (void)                                  = 0;
-        virtual void            Stop                        (void)                                  = 0;
-        virtual void            GetStatus                   (void)                                  = 0;
-        virtual void            ReadData                    (void)                                  = 0;
-        virtual void            WriteData                   (void)                                  = 0;
+        virtual                ~USB_HostInterface            (void) = default;
+        virtual SystemState_e   Initialize                  (void) = 0;
+        virtual SystemState_e   DeInitialize                (void) = 0;
+        virtual USB_MSC_HostStatus_e GetStatus              (void) = 0;
+        virtual USB_MSC_HostStatus_e Process                (void) = 0;
+        virtual void            IRQHandler                  (void) = 0;
 };
 
 //-------------------------------------------------------------------------------------------------

@@ -134,6 +134,13 @@ extern "C" USBD_StatusTypeDef USBD_LL_OpenEP(USBD_HandleTypeDef* pDevice, uint8_
     uint8_t Endpoint = EndpointAddress & 0x7FU;
     USB_DeviceDirection_e Direction = (EndpointAddress & 0x80U) ?
         USB_DEVICE_DIRECTION_IN : USB_DEVICE_DIRECTION_OUT;
+    USB_DeviceCapabilities_t Capabilities = pDriver->GetBackend().GetCapabilities();
+    if((Endpoint >= Capabilities.EndpointCount) || (Type > USB_ENDPOINT_INTERRUPT) ||
+       ((Type == USB_ENDPOINT_ISOCHRONOUS) && !Capabilities.Isochronous) ||
+       (MaxPacketSize == 0U) || (MaxPacketSize > USB_CONTROL_PACKET_SIZE))
+    {
+        return USBD_FAIL;
+    }
     USBD_EndpointTypeDef* pEndpoint = (Direction == USB_DEVICE_DIRECTION_IN) ?
         &pDevice->ep_in[Endpoint] : &pDevice->ep_out[Endpoint];
     pEndpoint->maxpacket = MaxPacketSize;

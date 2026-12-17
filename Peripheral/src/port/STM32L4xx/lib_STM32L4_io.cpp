@@ -403,7 +403,7 @@ void IO_PinInitInput(IO_ID_e IO_ID)
 
     if(pPort != GPIOxx)
     {
-        PinNumber = static_cast<uint32_t>(__builtin_ctz(IO_Properties[IO_ID].PinNumber)) * 2U;
+        PinNumber = static_cast<uint32_t>(__builtin_ctz(IO_Properties[IO_ID].PinNumber))<< 1;
         pPort->MODER &= ~(uint32_t)(IO_MODE_PIN_MASK << PinNumber);
     }
 }
@@ -434,7 +434,7 @@ void IO_PinInitOutput(IO_ID_e IO_ID)
 
     if(pPort != GPIOxx)
     {
-        PinNumber = static_cast<uint32_t>(__builtin_ctz(IO_Properties[IO_ID].PinNumber)) * 2U;
+        PinNumber = static_cast<uint32_t>(__builtin_ctz(IO_Properties[IO_ID].PinNumber)) << 1;
 
         pPort->MODER &= ~(uint32_t)(IO_MODE_PIN_MASK << PinNumber);
         pPort->MODER |=  (uint32_t)(IO_MODE_OUTPUT   << PinNumber);

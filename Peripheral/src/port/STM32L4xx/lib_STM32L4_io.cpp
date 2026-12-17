@@ -274,7 +274,7 @@ static void _IO_EnableClock(GPIO_TypeDef* pPort)
     ClockEnable   = ((uint32_t)(pPort) & IO_PORT_MASK_FOR_CLOCK_ENABLE);          // Mask bit to keep only enableoffset
     ClockEnable >>= IO_PORT_SHIFT_FOR_CLOCK_ENABLE;
     ClockEnable   = 1 << ClockEnable;                                             // Set bit position
-    RCC->AHB1ENR |= ClockEnable;
+    RCC->AHB2ENR |= ClockEnable;
 }
 
 //-------------------------------------------------------------------------------------------------
@@ -403,7 +403,7 @@ void IO_PinInitInput(IO_ID_e IO_ID)
 
     if(pPort != GPIOxx)
     {
-        PinNumber = IO_Properties[IO_ID].PinNumber << 1;
+        PinNumber = static_cast<uint32_t>(__builtin_ctz(IO_Properties[IO_ID].PinNumber)) * 2U;
         pPort->MODER &= ~(uint32_t)(IO_MODE_PIN_MASK << PinNumber);
     }
 }
@@ -434,7 +434,7 @@ void IO_PinInitOutput(IO_ID_e IO_ID)
 
     if(pPort != GPIOxx)
     {
-        PinNumber = IO_Properties[IO_ID].PinNumber << 1;
+        PinNumber = static_cast<uint32_t>(__builtin_ctz(IO_Properties[IO_ID].PinNumber)) * 2U;
 
         pPort->MODER &= ~(uint32_t)(IO_MODE_PIN_MASK << PinNumber);
         pPort->MODER |=  (uint32_t)(IO_MODE_OUTPUT   << PinNumber);

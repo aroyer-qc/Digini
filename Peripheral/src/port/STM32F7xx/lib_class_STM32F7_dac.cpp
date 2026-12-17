@@ -28,85 +28,74 @@
 // Include file(s)
 //-------------------------------------------------------------------------------------------------
 
+#define DAC_DRIVER_GLOBAL
 #include "./lib_digini.h"
+#undef DAC_DRIVER_GLOBAL
 
 //-------------------------------------------------------------------------------------------------
 
 #if (USE_DAC_DRIVER == DEF_ENABLED)
 
-#include "dac_var.h"
-
-//-------------------------------------------------------------------------------------------------
-// Define(s)
-//-------------------------------------------------------------------------------------------------
-
-#define DMA_GLOBAL_ISR_FLAG_CH1     (DMA_HIFCR_CTCIF5 | DMA_HIFCR_CHTIF5 | DMA_HIFCR_CTEIF5 |  DMA_HIFCR_CDMEIF5 | DMA_HIFCR_CFEIF5)
-#define DMA_GLOBAL_ISR_FLAG_CH2     (DMA_HIFCR_CTCIF6 | DMA_HIFCR_CHTIF6 | DMA_HIFCR_CTEIF6 |  DMA_HIFCR_CDMEIF6 | DMA_HIFCR_CFEIF6)
-
-
 //-------------------------------------------------------------------------------------------------
 //
 //  Function name:  Initialize
 //
-//  Parameter(s):   none.
+//  Parameter(s):   None
+//  Return:         None
 //
-//  Return:         none.
-//
-//  Description:
-//
-//  Note(s):
+//  Description:    Initialize the DAC
 //
 //-------------------------------------------------------------------------------------------------
 void DAC_Driver::Initialize(void)
 {
-    IO_PinInit(IO_ANALOG_OUT_1);
+    SET_BIT(RCC->APB1ENR, RCC_APB1ENR_DACEN);
+    (void)RCC->APB1ENR;
 
-#if 0
-  /* Note: Hardware constraint (refer to description of this function)        */
-  /*       DAC instance must be disabled.                                     */
-    if (DAC_InitStruct->WaveAutoGeneration != LL_DAC_WAVE_AUTO_GENERATION_NONE)
+  #if (DAC_DRIVER_CHANNEL_1_CFG == DEF_ENABLED)
+    InitializeChannel(DAC_INFO_CHANNEL_1, DAC_CHANNEL_1);
+  #endif
+  #if (DAC_DRIVER_CHANNEL_2_CFG == DEF_ENABLED)
+    InitializeChannel(DAC_INFO_CHANNEL_2, DAC_CHANNEL_2);
+  #endif
+    m_State = SYS_READY;
+    m_IsItInitialize = true;
+}
+
+void DAC_Driver::InitializeChannel(DAC_InfoID_e Index, uint32_t Channel)
+{
+    const DAC_Info_t& Info = m_Info[Index];
+
+    IO_PinInit(Info.IO_Channel);
+    CLEAR_BIT(DAC->CR, (DAC_CR_EN1 | DAC_CR_DMAEN1) << Channel);
+    MODIFY_REG(DAC->CR, (DAC_CR_BOFF1 | DAC_CR_TEN1 | DAC_CR_TSEL1 | DAC_CR_WAVE1 | DAC_CR_MAMP1) << Channel,
+                        (Info.OutputBuffer | Info.TriggerSource) << Channel);
+
+  #if (DAC_DRIVER_SUPPORT_DMA_CFG == DEF_ENABLED)
+    if(Info.DMA_Info.ConfigAndChannel != DMA_DISABLED)
     {
-      MODIFY_REG(DAC->CR,
-                 (DAC_CR_TSEL1
-                  | DAC_CR_WAVE1
-                  | DAC_CR_MAMP1
-                  | DAC_CR_BOFF1
-                 ) << (DAC_Channel & DAC_CR_CHX_BITOFFSET_MASK)
-                 ,
-                 (DAC_InitStruct->TriggerSource
-                  | DAC_InitStruct->WaveAutoGeneration
-                  | DAC_InitStruct->WaveAutoGenerationConfig
-                  | DAC_InitStruct->OutputBuffer
-                 ) << (DAC_Channel & DAC_CR_CHX_BITOFFSET_MASK)
-                );
+        if(m_IsItInitialize)
+        {
+            m_DMA[Index].Disable();
+            while(Info.DMA_Info.pDMA->CR & DMA_SxCR_EN) {}
+            m_DMA[Index].ClearFlag();
+        }
+
+        DMA_Info_t DMA_Info = Info.DMA_Info;
+        m_DMA[Index].Initialize(&DMA_Info);
+        m_DMA[Index].SetDestination((void*)(uintptr_t(Channel == DAC_CHANNEL_1 ? &DAC->DHR12R1 : &DAC->DHR12R2) + Info.Alignment));
     }
-    else
-    {
-      MODIFY_REG(DACx->CR,
-                 (DAC_CR_TSEL1
-                  | DAC_CR_WAVE1
-                  | DAC_CR_BOFF1
-                 ) << (DAC_Channel & DAC_CR_CHX_BITOFFSET_MASK)
-                 ,
-                 (DAC_InitStruct->TriggerSource
-                  | LL_DAC_WAVE_AUTO_GENERATION_NONE
-                  | DAC_InitStruct->OutputBuffer
-                 ) << (DAC_Channel & DAC_CR_CHX_BITOFFSET_MASK)
-                );
-    }
-  }
- #endif
+  #endif
+}
 
-
-/*  DMA2 is use
-	RCC_AHB1ENR_DMA2EN
-
-    DMA_LIFCR_CTCIF5,
-    DMA_LIFCR_CTCIF6,
-    DMA2_Stream5_IRQn,          // DAC1
-    DMA2_Stream6_IRQn,          // DAC2
-
-   */
+int DAC_Driver::ChannelIndex(uint8_t Channel)
+{
+  #if (DAC_DRIVER_CHANNEL_1_CFG == DEF_ENABLED)
+    if(Channel == DAC_CHANNEL_1) return DAC_INFO_CHANNEL_1;
+  #endif
+  #if (DAC_DRIVER_CHANNEL_2_CFG == DEF_ENABLED)
+    if(Channel == DAC_CHANNEL_2) return DAC_INFO_CHANNEL_2;
+  #endif
+    return -1;
 }
 
 //-------------------------------------------------------------------------------------------------
@@ -121,6 +110,11 @@ void DAC_Driver::Initialize(void)
 //-------------------------------------------------------------------------------------------------
 void DAC_Driver::Start(uint8_t Channel)
 {
+    if(!m_IsItInitialize || ChannelIndex(Channel) < 0)
+    {
+        m_State = SYS_INVALID_PARAMETER;
+        return;
+    }
     DAC->CR |= DAC_CR_EN1 << Channel;
 
   #if (DAC_DRIVER_CHANNEL_1_CFG == DEF_ENABLED)
@@ -141,6 +135,7 @@ void DAC_Driver::Start(uint8_t Channel)
         }
     }
   #endif
+    m_State = SYS_READY;
 }
 
 //-------------------------------------------------------------------------------------------------
@@ -156,7 +151,13 @@ void DAC_Driver::Start(uint8_t Channel)
 //-------------------------------------------------------------------------------------------------
 void DAC_Driver::Stop(uint8_t Channel)
 {
+    if(!m_IsItInitialize || ChannelIndex(Channel) < 0)
+    {
+        m_State = SYS_INVALID_PARAMETER;
+        return;
+    }
     DAC->CR &= ~(DAC_CR_EN1 << Channel);
+    m_State = SYS_READY;
 }
 
 //-------------------------------------------------------------------------------------------------
@@ -178,23 +179,28 @@ void DAC_Driver::Stop(uint8_t Channel)
 //-------------------------------------------------------------------------------------------------
 void DAC_Driver::SetValue(uint8_t Channel, uint16_t Data, uint32_t Alignment)
 {
-    volatile uint32_t DAC_Register;
+    int Index = ChannelIndex(Channel);
 
-  #if (DAC_DRIVER_CHANNEL_1_CFG == DEF_ENABLED)
-    if(Channel == DAC_CHANNEL_1)
+    if((m_IsItInitialize == false) || (Index < 0))
     {
-        DAC_Register = uint32_t(&DAC->DHR12R1) + Alignment;
+        m_State = SYS_INVALID_PARAMETER;
+        return;
     }
-  #endif
 
-  #if (DAC_DRIVER_CHANNEL_2_CFG == DEF_ENABLED)
-    if(Channel == DAC_CHANNEL_1)
+    if(Alignment == DAC_ALIGN_CONFIGURED)
     {
-        DAC_Register = uint32_t(&DAC->DHR12R2) + Alignment;
+        Alignment = m_Info[Index].Alignment;
     }
-  #endif
 
-    *(uint32_t*)DAC_Register = Data;        // Set the DAC channel data
+    if((Alignment != DAC_ALIGN_12B_RIGHT) && (Alignment != DAC_ALIGN_12B_LEFT) && (Alignment != DAC_ALIGN_8B_RIGHT))
+    {
+        m_State = SYS_INVALID_PARAMETER;
+        return;
+    }
+
+    uintptr_t Register = uintptr_t(Channel == DAC_CHANNEL_1 ? &DAC->DHR12R1 : &DAC->DHR12R2) + Alignment;
+    *reinterpret_cast<volatile uint32_t*>(Register) = Data;
+    m_State = SYS_READY;
 }
 
 //-------------------------------------------------------------------------------------------------
@@ -211,71 +217,43 @@ void DAC_Driver::SetValue(uint8_t Channel, uint16_t Data, uint32_t Alignment)
 #if (DAC_DRIVER_SUPPORT_DMA_CFG == DEF_ENABLED)
 void DAC_Driver::Start_DMA(uint8_t Channel, uint16_t* pData, size_t Length, uint32_t Alignment)
 {
-    volatile void* pRegister;
+    int Index = ChannelIndex(Channel);
 
-  #if (DAC_DRIVER_CHANNEL_1_CFG == DEF_ENABLED)
-    if(Channel == DAC_CHANNEL_1)
+    if((m_IsItInitialize == false) || (Index < 0) || (pData == nullptr) || (Length == 0) || (Length > 65535))
     {
-        //hdac->DMA_Handle1->XferCpltCallback = DAC_DMAConvCpltCh1;               /* Set the DMA transfer complete callback for channel1 */
-        //hdac->DMA_Handle1->XferHalfCpltCallback = DAC_DMAHalfConvCpltCh1;       /* Set the DMA half transfer complete callback for channel1 */
-        //hdac->DMA_Handle1->XferErrorCallback = DAC_DMAErrorCh1;                 /* Set the DMA error callback for channel1 */
-
-        SET_BIT(DAC->CR, DAC_CR_DMAEN1);                                        // Enable DAC channel 1 DMA request.
-
-        switch(Alignment)
-        {
-            case DAC_ALIGN_12B_RIGHT:   pRegister = &DAC->DHR12R1;   break;     // Get DHR12R2 address
-            case DAC_ALIGN_12B_LEFT:    pRegister = &DAC->DHR12L1;   break;     // Get DHR12L2 address
-            case DAC_ALIGN_8B_RIGHT:    pRegister = &DAC->DHR8R1;    break;     // Get DHR8R2  address
-            default: break;
-        }
+        m_State = SYS_INVALID_PARAMETER;
+        return;
     }
-  #endif
 
-  #if (DAC_DRIVER_CHANNEL_2_CFG == DEF_ENABLED)
-    if(Channel == DAC_CHANNEL_2)
+    if(Alignment == DAC_ALIGN_CONFIGURED)
     {
-       // hdac->DMA_Handle2->XferCpltCallback = DAC_DMAConvCpltCh2;                   // Set the DMA transfer complete callback for channel2
-       // hdac->DMA_Handle2->XferHalfCpltCallback = DAC_DMAHalfConvCpltCh2;    // Set the DMA half transfer complete callback for channel2
-       // hdac->DMA_Handle2->XferErrorCallback = DAC_DMAErrorCh2;    // Set the DMA error callback for channel2 */
-        SET_BIT(DAC->CR, DAC_CR_DMAEN2);                                        // Enable DAC channel 2 DMA request.
-
-        switch (Alignment)
-        {
-            case DAC_ALIGN_12B_RIGHT:   pRegister = &DAC->DHR12R2;   break;     // Get DHR12R2 address
-            case DAC_ALIGN_12B_LEFT:    pRegister = &DAC->DHR12L2;   break;     // Get DHR12L2 address
-            case DAC_ALIGN_8B_RIGHT:    pRegister = &DAC->DHR8R2;    break;     // Get DHR8R2  address
-            default: break;
-        }
+        Alignment = m_Info[Index].Alignment;
     }
-  #endif
 
-    /* Enable the DMA Stream */
-  #if (DAC_DRIVER_CHANNEL_1_CFG == DEF_ENABLED)
-    if(Channel == DAC_CHANNEL_1)
+    if((Alignment != DAC_ALIGN_12B_RIGHT) && (Alignment != DAC_ALIGN_12B_LEFT) && (Alignment != DAC_ALIGN_8B_RIGHT))
     {
-        // Enable the DAC DMA underrun interrupt
-        //__HAL_DAC_ENABLE_IT(hdac, DAC_IT_DMAUDR1);
-
-        DMA_SetStreamTX(DMA2_Stream5, pData, (void*)pRegister, Length);
-        // TODO need to enable the wanted interrupt
-        //status = HAL_DMA_Start_IT(hdac->DMA_Handle1, (uint32_t)pData, tmpreg, Length);
+        m_State = SYS_INVALID_PARAMETER;
+        return;
     }
-  #endif
 
-  #if (DAC_DRIVER_CHANNEL_2_CFG == DEF_ENABLED)
-    if(Channel == DAC_CHANNEL_2)
+    if(m_Info[Index].DMA_Info.ConfigAndChannel == DMA_DISABLED)
     {
-        // Enable the DAC DMA underrun interrupt
-        //__HAL_DAC_ENABLE_IT(hdac, DAC_IT_DMAUDR2);
-
-        DMA_SetStreamTX(DMA2_Stream6, pData, (void*)pRegister, Length);
-        // TODO need to enable the wanted interrupt
-        //status = HAL_DMA_Start_IT(hdac->DMA_Handle2, (uint32_t)pData, tmpreg, Length);
+        m_State = SYS_NOT_SUPPORTED;
+        return;
     }
-  #endif
 
-    DAC->CR |= DAC_CR_EN1 << Channel;       // Enable the Peripheral
+    DMA_Driver& DMA = m_DMA[Index];
+    CLEAR_BIT(DAC->CR, (DAC_CR_DMAEN1 | DAC_CR_EN1) << Channel);
+    DMA.Disable();
+    while(m_Info[Index].DMA_Info.pDMA->CR & DMA_SxCR_EN) {}
+    DMA.ClearFlag();
+    uintptr_t Register = uintptr_t(Channel == DAC_CHANNEL_1 ? &DAC->DHR12R1 : &DAC->DHR12R2) + Alignment;
+    DMA.SetTransfer(pData, reinterpret_cast<void*>(Register), Length);
+    SCB_CleanDCache_by_Addr(reinterpret_cast<uint32_t*>(pData), int32_t(Length * sizeof(*pData)));
+    DMA.Enable();
+    SET_BIT(DAC->CR, DAC_CR_DMAEN1 << Channel);
+    m_State = SYS_READY;
+    Start(Channel);
 }
 #endif
 
@@ -293,30 +271,32 @@ void DAC_Driver::Start_DMA(uint8_t Channel, uint16_t* pData, size_t Length, uint
 #if (DAC_DRIVER_SUPPORT_DMA_CFG == DEF_ENABLED)
 void DAC_Driver::Stop_DMA(uint8_t Channel)
 {
-    DMA_Stream_TypeDef* pDMAx;
-    uint32_t            FlagToClear;
+    int Index = ChannelIndex(Channel);
 
-    DAC->CR &= ~((DAC_CR_DMAEN1 | DAC_CR_EN1 | DAC_CR_DMAUDRIE1) << Channel);      // Disable the selected DAC channel DMA request, DAC DMA underrun interrupt and peripheral
+    if((m_IsItInitialize == false) || (Index < 0))
+    {
+        m_State = SYS_INVALID_PARAMETER;
+        return;
+    }
 
-  #if (DAC_DRIVER_CHANNEL_1_CFG == DEF_ENABLE)
-    if(Channel == DAC_CHANNEL_1)
+    if(m_Info[Index].DMA_Info.ConfigAndChannel == DMA_DISABLED)
     {
-        pDMAx       = DMA1_Stream5;
-        FlagToClear = DMA_GLOBAL_ISR_FLAG_CH1;
+        m_State = SYS_NOT_SUPPORTED;
+        return;
     }
-  #endif
-  #if (DAC_DRIVER_CHANNEL_2_CFG == DEF_ENABLE)
-    if(Channel == DAC_CHANNEL_2)
-    {
-        pDMAx = DMA1_Stream6;
-        FlagToClear = DMA_GLOBAL_ISR_FLAG_CH2;
-    }
-  #endif
-    DMA_DisableInterrupt(pDMAx, DMA_SxCR_TCIE | DMA_SxCR_HTIE | DMA_SxCR_TEIE);
-    DMA_Disable(pDMAx);
-    DMA_ClearFlag(pDMAx, FlagToClear);
+
+    CLEAR_BIT(DAC->CR, (DAC_CR_DMAEN1 | DAC_CR_EN1 | DAC_CR_DMAUDRIE1) << Channel);
+    m_DMA[Index].Disable();
+    while(m_Info[Index].DMA_Info.pDMA->CR & DMA_SxCR_EN) {}
+    m_DMA[Index].ClearFlag();
+    m_State = SYS_READY;
 }
 #endif
+
+SystemState_e DAC_Driver::GetStatus(void)
+{
+    return m_State;
+}
 
 //-------------------------------------------------------------------------------------------------
 //

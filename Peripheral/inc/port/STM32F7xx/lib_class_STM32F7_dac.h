@@ -41,6 +41,7 @@
 #define DAC_ALIGN_12B_RIGHT                 uint32_t(0x00000000)
 #define DAC_ALIGN_12B_LEFT                  uint32_t(0x00000004)
 #define DAC_ALIGN_8B_RIGHT                  uint32_t(0x00000008)
+#define DAC_ALIGN_CONFIGURED                uint32_t(0xFFFFFFFF)
 
 // DAC Trigger
 #define DAC_TRIGGER_NONE                    uint32_t(0x00000000)                                        // Conversion start when the DAC1_DHRxxxx register has been loaded.
@@ -64,28 +65,24 @@
 // Typedef(s)
 //-------------------------------------------------------------------------------------------------
 
+enum DAC_InfoID_e
+{
+  #if (DAC_DRIVER_CHANNEL_1_CFG == DEF_ENABLED)
+    DAC_INFO_CHANNEL_1,
+  #endif
+  #if (DAC_DRIVER_CHANNEL_2_CFG == DEF_ENABLED)
+    DAC_INFO_CHANNEL_2,
+  #endif
+    NB_OF_DAC_DRIVER
+};
+
 struct DAC_Info_t
 {
     uint32_t            Alignment;
     uint32_t            TriggerSource;
     uint32_t            OutputBuffer;
-
-  #if (DAC_DRIVER_CHANNEL_1_CFG == DEF_ENABLED)
-    IO_ID_e             IO_Channel1;
-  #endif
-  #if (DAC_DRIVER_CHANNEL_2_CFG == DEF_ENABLED)
-    IO_ID_e             IO_Channel2;
-  #endif
-
-  #if (DAC_DRIVER_SUPPORT_DMA_CFG == DEF_ENABLED)
-   #if (DAC_DRIVER_CHANNEL_1_CFG == DEF_ENABLED)
-    uint32_t            DMA_Flag_CH1;
-   #endif
-
-   #if (DAC_DRIVER_CHANNEL_2_CFG == DEF_ENABLED)
-    uint32_t            DMA_Flag_CH2;
-   #endif
-  #endif
+    IO_ID_e             IO_Channel;
+    DMA_Info_t          DMA_Info;
 };
 
 //-------------------------------------------------------------------------------------------------
@@ -102,21 +99,30 @@ class DAC_Driver
 
         void            Start                           (uint8_t Channel);
         void            Stop                            (uint8_t Channel);
-        void            SetValue                        (uint8_t Channel, uint16_t Data, uint32_t Alignment = DAC_ALIGN_12B_RIGHT);
+        void            SetValue                        (uint8_t Channel, uint16_t Data, uint32_t Alignment = DAC_ALIGN_CONFIGURED);
 
-        void            Start_DMA                       (uint8_t Channel, uint16_t *pData, size_t Length, uint32_t Alignment = DAC_ALIGN_12B_RIGHT);
+      #if (DAC_DRIVER_SUPPORT_DMA_CFG == DEF_ENABLED)
+        void            Start_DMA                       (uint8_t Channel, uint16_t *pData, size_t Length, uint32_t Alignment = DAC_ALIGN_CONFIGURED);
         void            Stop_DMA                        (uint8_t Channel);
+      #endif
 
         SystemState_e   GetStatus                       (void);
 
-        void            IRQHandler                      ();
+        void            IRQHandler                      (void);
 
     private:
 
-        static const DAC_Info_t         m_Info;
-        SystemState_e                   m_State;
-        bool                            m_IsItInitialize;
+        void            InitializeChannel               (DAC_InfoID_e Index, uint32_t Channel);
+        static int      ChannelIndex                    (uint8_t Channel);
 
+        static const DAC_Info_t         m_Info[NB_OF_DAC_DRIVER];
+
+      #if (DAC_DRIVER_SUPPORT_DMA_CFG == DEF_ENABLED)
+        DMA_Driver                      m_DMA[NB_OF_DAC_DRIVER];
+      #endif
+
+        SystemState_e                   m_State          = SYS_UNKNOWN;
+        bool                            m_IsItInitialize = false;
         CallbackInterface*              m_pCallback;
         int                             m_CallBackType;
 };
@@ -127,7 +133,9 @@ class DAC_Driver
 
 #ifdef DAC_DRIVER_GLOBAL
 
-class ADC_Driver myDAC_Driver();
+#include "dac_var.h"         // Project variable
+
+class DAC_Driver myDAC_Driver;
 
 #else // DAC_DRIVER_GLOBAL
 

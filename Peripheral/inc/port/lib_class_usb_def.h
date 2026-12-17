@@ -29,6 +29,7 @@
 #include "../../../Digini/inc/lib_typedef.h"
 
 #define USB_CONTROL_PACKET_SIZE 64U
+#define USB_SETUP_PACKET_SIZE 8U
 #define USB_ERROR_INVALID_CALLBACK 0x00000010U
 #define USB_ENDPOINT_MASK 0x07U
 #define USB_ENDPOINT_CONTROL 0U

@@ -46,6 +46,7 @@
 
 #define USB_ENDPOINT_COUNT 8U
 #define USB_PMA_SIZE 1024U
+
 //-------------------------------------------------------------------------------------------------
 // class definition(s)
 //-------------------------------------------------------------------------------------------------
@@ -57,6 +58,7 @@ class USB_Driver
                                 USB_Driver                              (void);
         virtual                 ~USB_Driver                             (void) = default;
                                 USB_Driver                              (const USB_Driver&) = delete;
+
         USB_Driver&             operator=                               (const USB_Driver&) = delete;
 
         SystemState_e           Initialize                              (const USB_Info_t* pInfo);
@@ -67,20 +69,23 @@ class USB_Driver
         SystemState_e           UnRegisterDataOutStageCallback          (void);
         SystemState_e           RegisterDataInStageCallback             (CallbackInterface* pCallback);
         SystemState_e           UnRegisterDataInStageCallback           (void);
-#if (DIGINI_USE_USB_ISOCHRONOUS == DEF_ENABLED)
+      #if (DIGINI_USE_USB_ISOCHRONOUS == DEF_ENABLED)
         SystemState_e           RegisterIsoOutIncpltCallback            (CallbackInterface* pCallback);
         SystemState_e           UnRegisterIsoOutIncpltCallback          (void);
         SystemState_e           RegisterIsoInIncpltCallback             (CallbackInterface* pCallback);
         SystemState_e           UnRegisterIsoInIncpltCallback           (void);
-#endif
-#if (DIGINI_USE_USB_BCD == DEF_ENABLED)
+      #endif
+
+      #if (DIGINI_USE_USB_BCD == DEF_ENABLED)
         SystemState_e           RegisterBcdCallback                     (CallbackInterface* pCallback);
         SystemState_e           UnRegisterBcdCallback                   (void);
-#endif
-#if (DIGINI_USE_USB_LPM == DEF_ENABLED)
+      #endif
+
+      #if (DIGINI_USE_USB_LPM == DEF_ENABLED)
         SystemState_e           RegisterLpmCallback                     (CallbackInterface* pCallback);
         SystemState_e           UnRegisterLpmCallback                   (void);
-#endif
+      #endif
+
         SystemState_e           Start                                   (void);
         SystemState_e           Stop                                    (void);
         void                    IRQHandler                              (void);
@@ -102,27 +107,31 @@ class USB_Driver
         SystemState_e           DeActivateRemoteWakeup                  (void);
         USB_State_e             GetState                                (void);
         SystemState_e           ConfigurePMA                            (uint16_t EndpointAddress, uint16_t BufferMode, uint32_t PMA_Address);
-#if (DIGINI_USE_USB_BCD == DEF_ENABLED)
+
+      #if (DIGINI_USE_USB_BCD == DEF_ENABLED)
         SystemState_e           ActivateBCD                             (void);
         SystemState_e           DeActivateBCD                           (void);
         void                    DetectBatteryCharging                   (void);
-#endif
-#if (DIGINI_USE_USB_LPM == DEF_ENABLED)
+      #endif
+
+      #if (DIGINI_USE_USB_LPM == DEF_ENABLED)
         SystemState_e           ActivateLPM                             (void);
         SystemState_e           DeActivateLPM                           (void);
-#endif
+      #endif
 
         const uint8_t*          GetSetup                                (void) const { return reinterpret_cast<const uint8_t*>(m_Setup); }
         const USB_Endpoint_t*   GetEndpoint                             (uint8_t EndpointAddress) const;
         uint32_t                GetErrorCode                            (void) const { return m_ErrorCode; }
-#if (DIGINI_USE_USB_LPM == DEF_ENABLED)
+
+      #if (DIGINI_USE_USB_LPM == DEF_ENABLED)
         USB_LPM_State_e         GetLPM_State                            (void) const { return m_LPM_State; }
         uint32_t                GetBESL                                 (void) const { return m_BESL; }
         bool                    IsLPM_Active                            (void) const { return m_LPM_Active != 0U; }
-#endif
-#if (DIGINI_USE_USB_BCD == DEF_ENABLED)
+      #endif
+
+      #if (DIGINI_USE_USB_BCD == DEF_ENABLED)
         bool                    IsBCD_Active                            (void) const { return m_BCD_Active != 0U; }
-#endif
+      #endif
 
     protected:
 
@@ -135,26 +144,31 @@ class USB_Driver
         virtual void            ResetCallback                           (void);
         virtual void            SuspendCallback                         (void);
         virtual void            ResumeCallback                          (void);
-#if (DIGINI_USE_USB_ISOCHRONOUS == DEF_ENABLED)
+      #if (DIGINI_USE_USB_ISOCHRONOUS == DEF_ENABLED)
         virtual void            ISOOUTIncompleteCallback                (uint8_t Endpoint);
         virtual void            ISOINIncompleteCallback                 (uint8_t Endpoint);
-#endif
+      #endif
+
         virtual void            ConnectCallback                         (void);
         virtual void            DisconnectCallback                      (void);
-#if (DIGINI_USE_USB_LPM == DEF_ENABLED)
+
+      #if (DIGINI_USE_USB_LPM == DEF_ENABLED)
         virtual void            LPM_Callback                            (USB_LPM_Message_e Message);
-#endif
-#if (DIGINI_USE_USB_BCD == DEF_ENABLED)
+      #endif
+
+      #if (DIGINI_USE_USB_BCD == DEF_ENABLED)
         virtual void            BCD_Callback                            (USB_BCD_Message_e Message);
-#endif
+      #endif
 
     private:
 
         SystemState_e           EndpointIRQHandler                      (void);
-#if (DIGINI_USE_USB_DOUBLE_BUFFER == DEF_ENABLED)
+
+      #if (DIGINI_USE_USB_DOUBLE_BUFFER == DEF_ENABLED)
         uint16_t                ReceiveDoubleBuffer                     (USB_Endpoint_t* pEndpoint, uint16_t EndpointValue);
         SystemState_e           TransmitDoubleBuffer                    (USB_Endpoint_t* pEndpoint, uint16_t EndpointValue);
-#endif
+      #endif
+
         SystemState_e           EnableInterrupts                        (void);
         SystemState_e           DisableInterrupts                       (void);
         SystemState_e           InitializeDevice                        (void);
@@ -175,19 +189,23 @@ class USB_Driver
         void                    ReadPMA                                 (uint8_t* pBuffer, uint16_t PMA_Address, uint16_t Length);
         void                    WriteEndpointRegister                   (uint16_t Endpoint, uint16_t Value);
         uint16_t                ReadEndpointRegister                    (uint16_t Endpoint);
-#if (DIGINI_USE_USB_DOUBLE_BUFFER == DEF_ENABLED)
+
+      #if (DIGINI_USE_USB_DOUBLE_BUFFER == DEF_ENABLED)
         void                    ReleaseBuffer                           (uint16_t Endpoint, uint16_t Direction);
-#endif
+      #endif
+
         void                    SetEndpointTxStatus                     (uint16_t Endpoint, uint16_t State);
         void                    SetEndpointRxStatus                     (uint16_t Endpoint, uint16_t State);
         void                    SetEndpointKind                         (uint16_t Endpoint);
         void                    ClearEndpointKind                       (uint16_t Endpoint);
         void                    SetOutStatus                            (uint16_t Endpoint);
         void                    ClearOutStatus                          (uint16_t Endpoint);
-#if (DIGINI_USE_USB_DOUBLE_BUFFER == DEF_ENABLED)
+
+      #if (DIGINI_USE_USB_DOUBLE_BUFFER == DEF_ENABLED)
         void                    SetBulkDoubleBuffer                     (uint16_t Endpoint);
         void                    ClearBulkDoubleBuffer                   (uint16_t Endpoint);
-#endif
+      #endif
+
         void                    ClearEndpointRxEvent                    (uint16_t Endpoint);
         void                    ClearEndpointTxEvent                    (uint16_t Endpoint);
         void                    ToggleEndpointRx                        (uint16_t Endpoint);
@@ -206,14 +224,16 @@ class USB_Driver
         uint16_t                GetEndpointRxCount                      (uint16_t Endpoint);
         void                    SetEndpointBuffer0Address               (uint16_t Endpoint, uint16_t Address0);
         void                    SetEndpointBuffer1Address               (uint16_t Endpoint, uint16_t Address1);
-#if (DIGINI_USE_USB_DOUBLE_BUFFER == DEF_ENABLED)
+
+      #if (DIGINI_USE_USB_DOUBLE_BUFFER == DEF_ENABLED)
         void                    SetEndpointBufferAddress                (uint16_t Endpoint, uint16_t Address0, uint16_t Address1);
         void                    SetEndpointBuffer0Count                 (uint16_t Endpoint, uint16_t Direction, uint16_t Count);
         void                    SetEndpointBuffer1Count                 (uint16_t Endpoint, uint16_t Direction, uint16_t Count);
         void                    SetEndpointBufferCount                  (uint16_t Endpoint, uint16_t Direction, uint16_t Count);
         uint16_t                GetEndpointBuffer0Count                 (uint16_t Endpoint);
         uint16_t                GetEndpointBuffer1Count                 (uint16_t Endpoint);
-#endif
+      #endif
+
         void                    SetReceiveCountRegister                 (volatile uint16_t* pRegister, uint16_t Count);
 
         bool                    Lock                                    (void);
@@ -231,17 +251,22 @@ class USB_Driver
         volatile USB_State_e m_State;
         volatile uint32_t    m_ErrorCode;
         uint32_t             m_Setup[12];
-#if (DIGINI_USE_USB_LPM == DEF_ENABLED)
+
+      #if (DIGINI_USE_USB_LPM == DEF_ENABLED)
         USB_LPM_State_e      m_LPM_State;
         uint32_t             m_BESL;
-#endif
+      #endif
+
         uint32_t             m_FrameNumber;
-#if (DIGINI_USE_USB_LPM == DEF_ENABLED)
+
+      #if (DIGINI_USE_USB_LPM == DEF_ENABLED)
         uint32_t             m_LPM_Active;
-#endif
-#if (DIGINI_USE_USB_BCD == DEF_ENABLED)
+      #endif
+
+      #if (DIGINI_USE_USB_BCD == DEF_ENABLED)
         uint32_t             m_BCD_Active;
-#endif
+      #endif
+
         CallbackInterface*   m_pSOFCallback;
         CallbackInterface*   m_pSetupStageCallback;
         CallbackInterface*   m_pResetCallback;
@@ -253,16 +278,19 @@ class USB_Driver
         CallbackInterface*   m_pHardwareDeInitializeCallback;
         CallbackInterface*   m_pDataOutStageCallback;
         CallbackInterface*   m_pDataInStageCallback;
-#if (DIGINI_USE_USB_ISOCHRONOUS == DEF_ENABLED)
+
+      #if (DIGINI_USE_USB_ISOCHRONOUS == DEF_ENABLED)
         CallbackInterface*   m_pISOOUTIncompleteCallback;
         CallbackInterface*   m_pISOINIncompleteCallback;
-#endif
-#if (DIGINI_USE_USB_LPM == DEF_ENABLED)
+      #endif
+
+      #if (DIGINI_USE_USB_LPM == DEF_ENABLED)
         CallbackInterface*   m_pLPMCallback;
-#endif
-#if (DIGINI_USE_USB_BCD == DEF_ENABLED)
+      #endif
+
+      #if (DIGINI_USE_USB_BCD == DEF_ENABLED)
         CallbackInterface*   m_pBCDCallback;
-#endif
+      #endif
 };
 
 #endif // (USE_USB_DRIVER == DEF_ENABLED) && defined(STM32L4xx)

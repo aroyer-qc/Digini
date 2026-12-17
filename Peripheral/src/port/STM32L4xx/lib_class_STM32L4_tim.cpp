@@ -71,7 +71,7 @@ TIM_Driver::TIM_Driver(TIM_ID_e TimID)
 //
 //  Name:           Initialize
 //
-//  Parameter(s):   pCallBack       Callback for application.
+//  Parameter(s):   None
 //  Return:         None
 //
 //  Description:    Configure the module
@@ -582,6 +582,29 @@ void TIM_Driver::DisableCompareChannel(TIM_Compare_e Channel)
 TIM_TypeDef* TIM_Driver::GetTimerPointer(void)
 {
     return m_pTim;
+}
+
+//-------------------------------------------------------------------------------------------------
+//
+//  Name:           IRQ_Handler
+//
+//  Parameter(s):   TIM_CallbackType_e Type			Can be any type in enum
+//  Return:         None
+//
+//  Description:    Return the pointer on the timer
+//
+//-------------------------------------------------------------------------------------------------
+void TIM_Driver::IRQ_Handler(TIM_CallbackType_e Type)
+{
+	if(m_pCallBack != nullptr)
+	{
+		if(Type == TIM_MATCH)
+		{
+			// need to discriminate the match
+		}
+		
+		m_pCallBack(Type);
+	}
 }
 
 //-------------------------------------------------------------------------------------------------

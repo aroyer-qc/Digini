@@ -32,6 +32,7 @@
 #include "lib_class_usb_def.h"
 
 #if (USE_USB_DEVICE_DRIVER == DEF_ENABLED)
+
   #if defined(STM32F4xx)
     #include "STM32F4xx/lib_class_STM32F4_usb_backend.h"
     using USB_DeviceBackendDriver = STM32F4_USB_OTG_FS_Backend;
@@ -50,12 +51,15 @@
     #include "../../../usb/inc/lib_class_usb_cdc.h"
     extern USB_CDC_ACM_Driver myUSB_CDC;
   #endif
+
 #elif (USE_USB_HOST_DRIVER == DEF_ENABLED)
+
   #if defined(STM32L4xx)
     #error The STM32L4 USB FS/PMA controller does not support USB host mode
   #else
     #include "interface/lib_class_usb_host.h"
   #endif
+
 #endif
 
 #endif // (USE_USB_DRIVER == DEF_ENABLED)

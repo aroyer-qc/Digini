@@ -31,7 +31,7 @@
 #include "./lib_digini.h"
 
 //-------------------------------------------------------------------------------------------------
-// Include file(s) and define(s)
+// define(s)
 //-------------------------------------------------------------------------------------------------
 
 #if (DIGINI_USE_GRAFX == DEF_ENABLED)
@@ -42,6 +42,10 @@
 #else
 #define GRAFX_PIXEL_FORMAT_VALUE(Name) PIXEL_FORMAT_##Name
 #endif
+
+//-------------------------------------------------------------------------------------------------
+// Const(s)
+//-------------------------------------------------------------------------------------------------
 
 const int32_t GrafxGenDriver::m_PixelFormatTable[PIXEL_FORMAT_COUNT] =
 {
@@ -93,8 +97,13 @@ const int32_t GrafxGenDriver::m_PixelFormatTable[PIXEL_FORMAT_COUNT] =
 
 extern "C" void DebugTrap(int32_t Reason);
 
-void GrafxGenDriver::Initialize(const void*)
+//-------------------------------------------------------------------------------------------------
+// Class
+//-------------------------------------------------------------------------------------------------
+
+void GrafxGenDriver::Initialize(const void* pArg)
 {
+    VAR_UNUSED(pArg);
 }
 
 void GrafxGenDriver::LayerConfig(DisplayLayer*)

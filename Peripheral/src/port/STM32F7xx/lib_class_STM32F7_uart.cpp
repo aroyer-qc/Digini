@@ -905,7 +905,7 @@ void UART_Driver::EnableCallbackType(int CallBackType)
   #endif
 
 #if (UART_DRIVER_RX_ERROR_CFG == DEF_ENABLED)
-    if((CallBackType & UART_CALLBACK_ERROR) != 0)
+    if((CallBackType & UART_CALLBACK_RX_ERROR) != 0)
     {
         Mask = UART_ISR_RX_ERROR_MASK;
     }
@@ -953,7 +953,7 @@ void UART_Driver::IRQ_Handler(void)
 
             if(m_pCallback != nullptr)
             {
-                m_pCallback->CallbackFunction(UART_CALLBACK_ERROR, &m_RX_Transfer);
+                m_pCallback->CallbackFunction(UART_CALLBACK_RX_ERROR, &m_RX_Transfer);
             }
 
             m_IsItBusyTX = false;

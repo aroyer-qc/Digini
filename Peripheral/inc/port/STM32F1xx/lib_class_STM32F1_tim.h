@@ -159,13 +159,14 @@ enum TIM_Compare_e
   #endif
 };
 
-enum TIM_TypeMatch_e
+enum TIM_CallbackType_e
 {
+    TIM_UPDATE,
+    TIM_MATCH,
     TIM_MATCH_CH1,
     TIM_MATCH_CH2,
     TIM_MATCH_CH3,
     TIM_MATCH_CH4,
-    TIM_MATCH_UPDATE,
 };
 
 struct TIM_Info_t
@@ -181,7 +182,7 @@ struct TIM_Info_t
     uint16_t            IRQ_DMA_SourceEnable;
 };
 
-typedef void (*TIM_CallBack_t)(TIM_TypeMatch_e TypeMatch);
+typedef void (*TIM_CallBack_t)(TIM_CallbackType_e TypeMatch);
 
 //-------------------------------------------------------------------------------------------------
 // class definition(s)
@@ -195,7 +196,7 @@ class TIM_Driver
 
         void                Initialize                  (void);
         void                RegisterCallBack            (TIM_CallBack_t pCallBack);
-        void                CallBack                    (bool ProcessUpdate);
+        void                IRQ_Handler                 (TIM_CallbackType_e Type);
         uint32_t            GetCounterValue             (void);
         uint32_t            TimeBaseToPrescaler         (uint32_t TimeBase);
         void                Start                       (void);

@@ -1033,8 +1033,8 @@ VT100_InputType_e VT100_Terminal::CALLBACK_SystemSetting(uint8_t Input, VT100_Ca
             if((pBuffer1 != nullptr) && (pBuffer2 != nullptr))
             {
               #if (DIGINI_USE_DATABASE != DEF_DISABLED)
-                DB_Central.Get(&pBuffer1, SERIAL_NUMBER_TEXT);
-                DB_Central.Get(&pBuffer2, SERIAL_NUMBER_TEXT);
+                //DB_Central.Get(&pBuffer1, GRBL_OEM_SERIAL_NUMBER);
+                //DB_Central.Get(&pBuffer2, GRBL_OEM_SERIAL_NUMBER);
               #else
                 // TODO
               #endif
@@ -1168,7 +1168,7 @@ VT100_InputType_e VT100_Terminal::CALLBACK_SystemSetting(uint8_t Input, VT100_Ca
                     {
                         if(memcmp(pBuffer1, pBuffer2, sizeof(OEM_SERIAL_NUMBER)) != 0)
                         {
-                            DB_Central.Set(&pBuffer1, SERIAL_NUMBER_TEXT);
+                           // DB_Central.Set(&pBuffer1, SERIAL_NUMBER_TEXT);
                         }
                     }
                   #endif

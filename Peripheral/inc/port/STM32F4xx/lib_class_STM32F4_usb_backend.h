@@ -27,10 +27,12 @@
 #pragma once
 
 //-------------------------------------------------------------------------------------------------
-// Include(s)
-//-------------------------------------------------------------------------------------------------
 
 #if (USE_USB_DRIVER == DEF_ENABLED) && (USE_USB_DEVICE_DRIVER == DEF_ENABLED) && defined(STM32F4xx)
+
+//-------------------------------------------------------------------------------------------------
+// Include(s)
+//-------------------------------------------------------------------------------------------------
 
 #include "../../device/port/STM32F4xx/stm32f4xx.h"
 #include "../interface/lib_class_usb_device.h"
@@ -50,6 +52,7 @@ class STM32F4_USB_OTG_FS_Backend : public USB_DeviceBackend
     public:
 
                         STM32F4_USB_OTG_FS_Backend 	(void);
+        
         USB_DeviceCapabilities_t GetCapabilities    (void) const override { return {USB_ENDPOINT_COUNT, false}; }
         void            ReadUniqueId             	(uint32_t* pWords) const override;
         bool            Initialize                	(void) override;
@@ -92,7 +95,7 @@ class STM32F4_USB_OTG_FS_Backend : public USB_DeviceBackend
         uint16_t        m_ReceiveLength	[USB_ENDPOINT_COUNT];
         uint16_t        m_MaxPacketSize	[2][USB_ENDPOINT_COUNT];
         uint8_t         m_ReceiveBuffer	[USB_ENDPOINT_COUNT][USB_CONTROL_PACKET_SIZE];
-        uint8_t         m_Setup			[8];
+        uint8_t         m_Setup         [USB_SETUP_PACKET_SIZE];
 };
 
-#endif // F4 USB device
+#endif // (USE_USB_DRIVER == DEF_ENABLED) && (USE_USB_DEVICE_DRIVER == DEF_ENABLED) && defined(STM32F4xx)
